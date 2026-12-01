@@ -104,18 +104,29 @@ export const DashboardPage: React.FC<DashboardProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        {!isAdmin && !isRceo && (
-          <button type="button" className="g-btn g-btn-primary" onClick={() => onNavigate('plan-riil')}>
-            <Sparkles size={15} />
-            <span>Catat Plan & Riil Hari Ini</span>
-          </button>
-        )}
-        {(isRceo || currentUser.role === 'BM') && (
-          <button type="button" className="g-btn g-btn-primary" onClick={() => onNavigate('monitoring')}>
-            <ClipboardCheck size={15} />
-            <span>Buka Monitoring</span>
-          </button>
-        )}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginLeft: 'auto',
+          }}
+        >
+          {!isAdmin && !isRceo && (
+            <button type="button" className="g-btn g-btn-primary" onClick={() => onNavigate('plan-riil')}>
+              <Sparkles size={15} />
+              <span>Catat Plan &amp; Riil Hari Ini</span>
+            </button>
+          )}
+          {(isRceo || currentUser.role === 'BM') && (
+            <button type="button" className="g-btn g-btn-primary" onClick={() => onNavigate('monitoring')}>
+              <ClipboardCheck size={15} />
+              <span>Buka Monitoring</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
