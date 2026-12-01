@@ -1,0 +1,365 @@
+/* ==========================================================================
+   Gravity UI Design System — Theme Tokens (Light, Dark, Light HC, Dark HC)
+   Referensi: https://gravity-ui.com/themes
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --g-color-base-background: #ffffff;
+  --g-color-base-canvas: #f4f5f7;
+  --g-color-base-float: #ffffff;
+  --g-color-base-generic: rgba(0, 0, 0, 0.05);
+  --g-color-base-generic-hover: rgba(0, 0, 0, 0.09);
+  --g-color-base-simple-hover: rgba(0, 0, 0, 0.04);
+  --g-color-base-selection: rgba(2, 123, 243, 0.12);
+  --g-color-base-selection-hover: rgba(2, 123, 243, 0.18);
+
+  --g-color-text-primary: rgba(0, 0, 0, 0.85);
+  --g-color-text-complementary: rgba(0, 0, 0, 0.7);
+  --g-color-text-secondary: rgba(0, 0, 0, 0.5);
+  --g-color-text-hint: rgba(0, 0, 0, 0.35);
+  --g-color-text-light-primary: #ffffff;
+
+  --g-color-line-generic: rgba(0, 0, 0, 0.1);
+  --g-color-line-generic-solid: #e5e7eb;
+  --g-color-line-generic-hover: rgba(0, 0, 0, 0.22);
+
+  --g-color-base-brand: #027bf3;
+  --g-color-base-brand-hover: #0066cc;
+  --g-color-text-brand: #0066cc;
+  --g-color-base-positive: #13a860;
+  --g-color-base-positive-light: rgba(19, 168, 96, 0.12);
+  --g-color-base-warning: #e59400;
+  --g-color-base-warning-light: rgba(229, 148, 0, 0.14);
+  --g-color-base-danger: #e53935;
+  --g-color-base-danger-light: rgba(229, 57, 53, 0.12);
+  --g-color-base-info: #027bf3;
+  --g-color-base-info-light: rgba(2, 123, 243, 0.12);
+
+  --g-shadow-float: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --g-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --g-color-base-background: #221d22;
+  --g-color-base-canvas: #181519;
+  --g-color-base-float: #2c272d;
+  --g-color-base-generic: rgba(255, 255, 255, 0.08);
+  --g-color-base-generic-hover: rgba(255, 255, 255, 0.14);
+  --g-color-base-simple-hover: rgba(255, 255, 255, 0.05);
+  --g-color-base-selection: rgba(82, 168, 255, 0.18);
+  --g-color-base-selection-hover: rgba(82, 168, 255, 0.26);
+
+  --g-color-text-primary: rgba(255, 255, 255, 0.9);
+  --g-color-text-complementary: rgba(255, 255, 255, 0.72);
+  --g-color-text-secondary: rgba(255, 255, 255, 0.52);
+  --g-color-text-hint: rgba(255, 255, 255, 0.34);
+  --g-color-text-light-primary: #ffffff;
+
+  --g-color-line-generic: rgba(255, 255, 255, 0.12);
+  --g-color-line-generic-solid: #3a343b;
+  --g-color-line-generic-hover: rgba(255, 255, 255, 0.25);
+
+  --g-color-base-brand: #3b96ff;
+  --g-color-base-brand-hover: #5aa8ff;
+  --g-color-text-brand: #6eb2ff;
+  --g-color-base-positive: #2ec87c;
+  --g-color-base-positive-light: rgba(46, 200, 124, 0.16);
+  --g-color-base-warning: #ffba33;
+  --g-color-base-warning-light: rgba(255, 186, 51, 0.16);
+  --g-color-base-danger: #ff5c5c;
+  --g-color-base-danger-light: rgba(255, 92, 92, 0.16);
+  --g-color-base-info: #3b96ff;
+  --g-color-base-info-light: rgba(59, 150, 255, 0.16);
+
+  --g-shadow-float: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --g-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+[data-theme="light-hc"] {
+  --g-color-base-background: #ffffff;
+  --g-color-base-canvas: #eef0f4;
+  --g-color-base-float: #ffffff;
+  --g-color-base-generic: rgba(0, 0, 0, 0.08);
+  --g-color-base-generic-hover: rgba(0, 0, 0, 0.14);
+  --g-color-base-simple-hover: rgba(0, 0, 0, 0.06);
+  --g-color-base-selection: rgba(0, 92, 204, 0.16);
+  --g-color-base-selection-hover: rgba(0, 92, 204, 0.24);
+
+  --g-color-text-primary: #000000;
+  --g-color-text-complementary: #1a1a1a;
+  --g-color-text-secondary: #404040;
+  --g-color-text-hint: #595959;
+  --g-color-text-light-primary: #ffffff;
+
+  --g-color-line-generic: rgba(0, 0, 0, 0.25);
+  --g-color-line-generic-solid: #b8bec8;
+  --g-color-line-generic-hover: rgba(0, 0, 0, 0.45);
+
+  --g-color-base-brand: #0057c2;
+  --g-color-base-brand-hover: #004194;
+  --g-color-text-brand: #004ba8;
+  --g-color-base-positive: #097a42;
+  --g-color-base-positive-light: rgba(9, 122, 66, 0.15);
+  --g-color-base-warning: #a86600;
+  --g-color-base-warning-light: rgba(168, 102, 0, 0.15);
+  --g-color-base-danger: #c61a1a;
+  --g-color-base-danger-light: rgba(198, 26, 26, 0.15);
+  --g-color-base-info: #0057c2;
+  --g-color-base-info-light: rgba(0, 87, 194, 0.15);
+
+  --g-shadow-float: 0 6px 24px rgba(0, 0, 0, 0.14);
+  --g-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+
+[data-theme="dark-hc"] {
+  --g-color-base-background: #0d0d0f;
+  --g-color-base-canvas: #000000;
+  --g-color-base-float: #17171b;
+  --g-color-base-generic: rgba(255, 255, 255, 0.14);
+  --g-color-base-generic-hover: rgba(255, 255, 255, 0.22);
+  --g-color-base-simple-hover: rgba(255, 255, 255, 0.08);
+  --g-color-base-selection: rgba(102, 181, 255, 0.24);
+  --g-color-base-selection-hover: rgba(102, 181, 255, 0.34);
+
+  --g-color-text-primary: #ffffff;
+  --g-color-text-complementary: #e6e6eb;
+  --g-color-text-secondary: #b8b8c2;
+  --g-color-text-hint: #8f8f9e;
+  --g-color-text-light-primary: #ffffff;
+
+  --g-color-line-generic: rgba(255, 255, 255, 0.28);
+  --g-color-line-generic-solid: #44444e;
+  --g-color-line-generic-hover: rgba(255, 255, 255, 0.48);
+
+  --g-color-base-brand: #66b5ff;
+  --g-color-base-brand-hover: #8ac7ff;
+  --g-color-text-brand: #8ac7ff;
+  --g-color-base-positive: #4ae396;
+  --g-color-base-positive-light: rgba(74, 227, 150, 0.2);
+  --g-color-base-warning: #ffd059;
+  --g-color-base-warning-light: rgba(255, 208, 89, 0.2);
+  --g-color-base-danger: #ff7a7a;
+  --g-color-base-danger-light: rgba(255, 122, 122, 0.2);
+  --g-color-base-info: #66b5ff;
+  --g-color-base-info-light: rgba(102, 181, 255, 0.2);
+
+  --g-shadow-float: 0 10px 32px rgba(0, 0, 0, 0.8);
+  --g-shadow-card: none;
+  color-scheme: dark;
+}
+
+/* Brand Accent Override: BSI Emerald */
+[data-accent="bsi"] {
+  --g-color-base-brand: #0D5C55;
+  --g-color-base-brand-hover: #09443f;
+  --g-color-text-brand: #0D5C55;
+  --g-color-base-selection: rgba(13, 92, 85, 0.12);
+  --g-color-base-selection-hover: rgba(13, 92, 85, 0.2);
+}
+
+[data-theme="dark"][data-accent="bsi"],
+[data-theme="dark-hc"][data-accent="bsi"] {
+  --g-color-base-brand: #14a094;
+  --g-color-base-brand-hover: #1bb8aa;
+  --g-color-text-brand: #3fd4c7;
+  --g-color-base-selection: rgba(20, 160, 148, 0.2);
+  --g-color-base-selection-hover: rgba(20, 160, 148, 0.28);
+}
+
+/* Global Base Styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--g-color-base-canvas);
+  color: var(--g-color-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Gravity UI Components */
+.g-card {
+  background: var(--g-color-base-background);
+  border: 1px solid var(--g-color-line-generic);
+  border-radius: 12px;
+  box-shadow: var(--g-shadow-card);
+}
+
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.g-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.g-btn-primary {
+  background: var(--g-color-base-brand);
+  color: var(--g-color-text-light-primary);
+}
+.g-btn-primary:hover:not(:disabled) {
+  background: var(--g-color-base-brand-hover);
+}
+
+.g-btn-normal {
+  background: var(--g-color-base-generic);
+  color: var(--g-color-text-primary);
+}
+.g-btn-normal:hover:not(:disabled) {
+  background: var(--g-color-base-generic-hover);
+}
+
+.g-btn-outlined {
+  background: transparent;
+  border-color: var(--g-color-line-generic);
+  color: var(--g-color-text-primary);
+}
+.g-btn-outlined:hover:not(:disabled) {
+  border-color: var(--g-color-line-generic-hover);
+  background: var(--g-color-base-simple-hover);
+}
+
+.g-btn-danger {
+  background: var(--g-color-base-danger-light);
+  color: var(--g-color-base-danger);
+}
+.g-btn-danger:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.g-input,
+.g-select,
+.g-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--g-color-line-generic);
+  background: var(--g-color-base-background);
+  color: var(--g-color-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.g-input:focus,
+.g-select:focus,
+.g-textarea:focus {
+  border-color: var(--g-color-base-brand);
+  box-shadow: 0 0 0 2px var(--g-color-base-selection);
+}
+
+.g-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.g-badge-brand {
+  background: var(--g-color-base-selection);
+  color: var(--g-color-text-brand);
+}
+.g-badge-positive {
+  background: var(--g-color-base-positive-light);
+  color: var(--g-color-base-positive);
+}
+.g-badge-warning {
+  background: var(--g-color-base-warning-light);
+  color: var(--g-color-base-warning);
+}
+.g-badge-danger {
+  background: var(--g-color-base-danger-light);
+  color: var(--g-color-base-danger);
+}
+.g-badge-normal {
+  background: var(--g-color-base-generic);
+  color: var(--g-color-text-complementary);
+}
+
+/* Table */
+.g-table-wrap {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--g-color-line-generic);
+}
+
+.g-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.g-table th {
+  background: var(--g-color-base-generic);
+  color: var(--g-color-text-secondary);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--g-color-line-generic);
+  white-space: nowrap;
+}
+
+.g-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--g-color-line-generic);
+  color: var(--g-color-text-primary);
+  vertical-align: top;
+}
+
+.g-table tr:last-child td {
+  border-bottom: none;
+}
+
+.g-table tbody tr:hover {
+  background: var(--g-color-base-simple-hover);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--g-color-line-generic);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--g-color-line-generic-hover);
+}

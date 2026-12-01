@@ -1,0 +1,35 @@
+# --- Kredensial & konfigurasi rahasia ---
+service-account.json
+service-account*.json
+*-service-account.json
+.env
+.env.*
+!.env.example
+
+# --- Build & cache ---
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+node_modules/
+
+# --- Log & OS ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# --- Editor ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# --- Repo tool terpisah di dalam folder proyek (bukan bagian aplikasi) ---
+ECC/
+
+# --- Konfigurasi agent/tooling lokal ---
+.commandcode/
+.claude/

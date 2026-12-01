@@ -1,0 +1,18 @@
+{
+  "name": "BSI Region 1 — Employee Log Book",
+  "short_name": "BSI LogBook",
+  "description": "Aplikasi PWA Log Book Employee BSI Region 1 dengan 3-level RBAC",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0D5C55",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
