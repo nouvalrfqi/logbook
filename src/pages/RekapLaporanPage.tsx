@@ -1,41 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ShieldAlert, RefreshCw, FileBarChart, Users } from 'lucide-react';
+import { ShieldAlert, RefreshCw, FileBarChart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { monitoringService, EmployeeLogbook } from '../services/monitoringService';
-import { CommentThread } from '../components/CommentThread';
-import {
-  KekuatanKategori,
-  LogbookSection,
-  MonitoringTarget,
-} from '../types/logbook';
-
-const KATEGORI_LABEL: Record<KekuatanKategori, string> = {
-  HATI: 'Kekuatan Hati',
-  PIKIRAN: 'Kekuatan Pikiran',
-  FISIK: 'Kekuatan Fisik',
-};
-const KATEGORI_ORDER: KekuatanKategori[] = ['HATI', 'PIKIRAN', 'FISIK'];
-
-const SectionCard: React.FC<{ title: string; subtitle?: string; children: React.ReactNode }> = ({
-  title,
-  subtitle,
-  children,
-}) => (
-  <div className="g-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-    <div>
-      <div style={{ fontSize: 15, fontWeight: 700 }}>{title}</div>
-      {subtitle && <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{subtitle}</div>}
-    </div>
-    {children}
-  </div>
-);
-
-const RecordBox: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ padding: 12, borderRadius: 10, background: 'var(--g-color-base-generic)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-    {children}
-  </div>
-);
+import { MonitoringTarget } from '../types/logbook';
+import { RecapHeader } from '../components/recap/RecapHeader';
+import { RecapSectionNav, RecapNavItem } from '../components/recap/RecapSectionNav';
+import { RecapKekuatan } from '../components/recap/RecapKekuatan';
+import { RecapMyHope } from '../components/recap/RecapMyHope';
+import { RecapDominant } from '../components/recap/RecapDominant';
+import { RecapPersonalTarget } from '../components/recap/RecapPersonalTarget';
+import { RecapPlanRiil } from '../components/recap/RecapPlanRiil';
+import { RecapRencanaGrid } from '../components/recap/RecapRencanaGrid';
+import { RecapProspek } from '../components/recap/RecapProspek';
+import { sectionCounts } from '../components/recap/recapUtils';
 
 export const RekapLaporanPage: React.FC = () => {
   const { currentUser } = useAuth();
@@ -115,56 +93,55 @@ export const RekapLaporanPage: React.FC = () => {
     if (selectedId !== null) await loadLogbook(selectedId);
   };
 
-  const data = logbook?.data;
-  const comments = logbook?.comments ?? [];
-  const selected = employees.find((emp) => emp.id === selectedId) ?? null;
+  const selectEmployee = (id: number) => {
+    setSelectedId(id);
+    setSearchParams({ employee: String(id) }, { replace: true });
+  };
 
-  const section = (
-    title: string,
-    subtitle: string,
-    sectionKey: LogbookSection,
-    records: Array<{ id: number; node: React.ReactNode }>
-  ) => (
-    <SectionCard title={title} subtitle={subtitle}>
-      <CommentThread
-        employeeId={selectedId!}
-        section={sectionKey}
-        recordId={null}
-        comments={comments}
-        canComment
-        onCreated={reload}
-        label="Komentar Section"
-      />
-      {records.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: 'var(--g-color-text-secondary)' }}>Belum ada catatan.</div>
-      ) : (
-        records.map((record) => (
-          <RecordBox key={`${sectionKey}-${record.id}`}>
-            {record.node}
-            <CommentThread
-              employeeId={selectedId!}
-              section={sectionKey}
-              recordId={record.id}
-              comments={comments}
-              canComment
-              onCreated={reload}
-              label="Komentar"
-            />
-          </RecordBox>
-        ))
-      )}
-    </SectionCard>
-  );
+  const data = logbook?.data ?? null;
+  const comments = logbook?.comments ?? [];
+  const counts = data ? sectionCounts(data) : null;
+  const showBmColumn = logbook?.employee.role === 'STAFF';
+
+  const navItems: RecapNavItem[] = counts
+    ? [
+        { id: 'section-kekuatan', label: 'Kekuatan', count: counts.kekuatan },
+        { id: 'section-my-hope', label: 'My Hope', count: counts.myHope },
+        { id: 'section-dominant', label: 'Dominan', count: counts.dominant },
+        { id: 'section-target', label: 'Target', count: counts.target },
+        { id: 'section-plan', label: 'Plan & Riil', count: counts.plan },
+        { id: 'section-rencana', label: 'Rencana Kerja', count: counts.rencana },
+        { id: 'section-prospek', label: 'Prospek', count: counts.prospek },
+      ]
+    : [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
-          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: 19,
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
             <FileBarChart size={19} /> Rekap &amp; Komentar Supervisi
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--g-color-text-secondary)' }}>
-            Tinjau seluruh section logbook pegawai dan berikan komentar append-only.
+            Tinjau data tiap section persis seperti yang diisi pegawai, beri komentar per record,
+            dan edit komentar Anda sendiri.
           </p>
         </div>
         <button type="button" className="g-btn g-btn-outlined" onClick={() => void reload()}>
@@ -172,182 +149,74 @@ export const RekapLaporanPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="g-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>Pilih Pegawai</label>
-        {employees.length === 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--g-color-text-secondary)', fontSize: 13 }}>
-            <Users size={16} /> Belum ada pegawai dalam cakupan.
-          </div>
-        ) : (
-          <>
-            <select
-              className="g-select"
-              value={selectedId ?? ''}
-              onChange={(e) => {
-                const id = Number(e.target.value);
-                setSelectedId(id);
-                setSearchParams({ employee: String(id) }, { replace: true });
-              }}
-            >
-              {employees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {`${emp.nama} — ${emp.jabatan} — ${emp.branch_name || '-'}${emp.area_name ? ` (${emp.area_name})` : ''}`}
-                </option>
-              ))}
-            </select>
-            {selected && (
-              <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>
-                Role <strong>{selected.role}</strong> • NIP {selected.nip} • {selected.area_name || '-'} / {selected.branch_name || '-'}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      <RecapHeader
+        employees={employees}
+        selectedId={selectedId}
+        onSelect={selectEmployee}
+        employee={logbook?.employee ?? null}
+        data={data}
+        comments={comments}
+      />
 
       {error && <div style={{ fontSize: 12.5, color: 'var(--g-color-base-danger)' }}>{error}</div>}
       {loading && <div style={{ fontSize: 13, color: 'var(--g-color-text-secondary)' }}>Memuat…</div>}
 
       {!loading && selectedId !== null && data && (
         <>
-          {KATEGORI_ORDER.map((kategori) => {
-            const masterIds = new Set(data.kekuatanMaster.filter((m) => m.kategori === kategori).map((m) => m.id));
-            const records = data.kekuatanRealisasi.filter((record) => masterIds.has(record.master_id));
-            if (records.length === 0) return null;
-            return (
-              <SectionCard key={kategori} title={KATEGORI_LABEL[kategori]} subtitle="Realisasi per 3 bulan">
-                {records.map((record) => {
-                  const master = data.kekuatanMaster.find((m) => m.id === record.master_id);
-                  return (
-                    <RecordBox key={`KEKUATAN-${record.id}`}>
-                      <div style={{ fontWeight: 600, fontSize: 13 }}>
-                        {master ? `${master.nomor_urut}. ${master.deskripsi}` : `Poin #${record.master_id}`}
-                      </div>
-                      <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>
-                        {record.periode_start} s/d {record.periode_finish}
-                      </div>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-                        <div><div style={{ fontSize: 11, fontWeight: 600 }}>Target</div><div style={{ fontSize: 13 }}>{record.target || '-'}</div></div>
-                        <div><div style={{ fontSize: 11, fontWeight: 600 }}>Realisasi</div><div style={{ fontSize: 13 }}>{record.realisasi || '-'}</div></div>
-                      </div>
-                      <CommentThread
-                        employeeId={selectedId}
-                        section="KEKUATAN"
-                        recordId={record.id}
-                        comments={comments}
-                        canComment
-                        onCreated={reload}
-                      />
-                    </RecordBox>
-                  );
-                })}
-              </SectionCard>
-            );
-          })}
+          <RecapSectionNav items={navItems} />
 
-          {section(
-            'My Hope',
-            'Harapan & inspirasi',
-            'MY_HOPE',
-            data.myHopes.map((item) => ({
-              id: item.id,
-              node: (
-                <>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.judul || '-'}</div>
-                  <div style={{ fontSize: 13 }}>{item.isi_harapan}</div>
-                </>
-              ),
-            }))
-          )}
-
-          {section(
-            'Dominan Activity',
-            'Aktivitas & realisasi',
-            'DOMINANT_ACTIVITY',
-            data.dominantActivities.map((item) => ({
-              id: item.id,
-              node: (
-                <>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.aktivitas}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{item.periode_start} s/d {item.periode_finish}</div>
-                  <div style={{ fontSize: 13 }}>{item.realisasi || '-'}</div>
-                </>
-              ),
-            }))
-          )}
-
-          {section(
-            'Target Personal',
-            'Target 1 bulan s.d. 1 tahun',
-            'PERSONAL_TARGET',
-            data.personalTargets.map((item) => ({
-              id: item.id,
-              node: (
-                <>
-                  <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{item.periode_start} s/d {item.periode_finish}</div>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.target_personal}</div>
-                  <div style={{ fontSize: 13 }}>Review: {item.review_evaluasi || '-'}</div>
-                </>
-              ),
-            }))
-          )}
-
-          {section(
-            'Plan & Riil',
-            'Harian/mingguan/bulanan + konseling',
-            'PLAN_RIIL',
-            data.planRealisasiLogs.map((item) => ({
-              id: item.id,
-              node: (
-                <>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.tipe_periode} • {item.tanggal_periode}</div>
-                  <div style={{ fontSize: 13 }}>Plan: {item.plan_rencana || '-'}</div>
-                  <div style={{ fontSize: 13 }}>Riil: {item.riil_realisasi || '-'}</div>
-                  {(item.konseling || item.komitmen) && (
-                    <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>
-                      {item.konseling && <div>Konseling: {item.konseling}</div>}
-                      {item.komitmen && <div>Komitmen: {item.komitmen}</div>}
-                    </div>
-                  )}
-                </>
-              ),
-            }))
-          )}
-
-          {section(
-            'Rencana Kerja Tahunan',
-            'Program kerja & matriks P/R',
-            'RENCANA_KERJA',
-            data.rencanaKerjaTahunan.map((item) => ({
-              id: item.id,
-              node: (
-                <>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.tahun} • {item.program}</div>
-                  <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>{item.keterangan || '-'}</div>
-                  <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>
-                    Sel terisi: {Object.keys(item.grid).length}
-                  </div>
-                </>
-              ),
-            }))
-          )}
-
-          {section(
-            'Pipeline Prospek',
-            'Seluruh kategori prospek',
-            'PROSPEK',
-            data.prospekItems.map((item) => ({
-              id: item.id,
-              node: (
-                <>
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{item.nama} <span className="g-badge g-badge-brand">{item.kategori}</span></div>
-                  <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>
-                    {item.alamat || '-'}{item.kota ? `, ${item.kota}` : ''}
-                  </div>
-                  <div style={{ fontSize: 12 }}>{item.potensi || '-'}</div>
-                </>
-              ),
-            }))
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+            <RecapKekuatan
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+              showBmColumn={showBmColumn}
+            />
+            <RecapMyHope
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+            />
+            <RecapDominant
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+            />
+            <RecapPersonalTarget
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+            />
+            <RecapPlanRiil
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+            />
+            <RecapRencanaGrid
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+            />
+            <RecapProspek
+              data={data}
+              comments={comments}
+              employeeId={selectedId}
+              canComment
+              onChanged={reload}
+            />
+          </div>
         </>
       )}
     </div>

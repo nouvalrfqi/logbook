@@ -13,6 +13,9 @@ interface CommentThreadProps {
   canComment: boolean;
   onCreated: () => void;
   label?: string;
+  /** Jika true, thread tertutup dan hanya menampilkan tombol "Label (n)". */
+  collapsible?: boolean;
+  defaultOpen?: boolean;
 }
 
 export const CommentThread: React.FC<CommentThreadProps> = ({
@@ -23,12 +26,15 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
   canComment,
   onCreated,
   label = 'Komentar Supervisi',
+  collapsible = false,
+  defaultOpen,
 }) => {
   const { currentUser } = useAuth();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState<boolean>(defaultOpen ?? !collapsible);
 
   const items = comments.filter(
     (comment) => comment.section === section && (comment.record_id ?? null) === (recordId ?? null)
@@ -70,10 +76,35 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
     }
   };
 
+  if (collapsible && !open) {
+    return (
+      <button
+        type="button"
+        className="g-btn g-btn-outlined"
+        style={{ height: 28, padding: '0 10px', fontSize: 12, width: 'fit-content' }}
+        onClick={() => setOpen(true)}
+      >
+        <MessageSquare size={13} /> {label} ({items.length})
+      </button>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <MessageSquare size={13} /> {label} ({items.length})
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <MessageSquare size={13} /> {label} ({items.length})
+        </div>
+        {collapsible && (
+          <button
+            type="button"
+            className="g-btn g-btn-normal"
+            style={{ height: 24, padding: '0 8px', fontSize: 11 }}
+            onClick={() => setOpen(false)}
+          >
+            Tutup
+          </button>
+        )}
       </div>
 
       {items.length === 0 ? (
