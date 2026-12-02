@@ -9,6 +9,13 @@ const router = express.Router();
 router.use(attachSession, requireRoles('BM', 'RCEO'));
 
 router.get(
+  '/org',
+  asyncHandler(async (req, res) => {
+    res.json({ status: 'ok', areas: await monitoring.listOrgTree(req.session.user) });
+  })
+);
+
+router.get(
   '/employees',
   asyncHandler(async (req, res) => {
     const targets = await monitoring.listTargets(req.session.user);

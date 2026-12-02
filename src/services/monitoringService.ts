@@ -3,6 +3,7 @@ import {
   DominantActivity,
   KekuatanMaster,
   KekuatanRealisasi,
+  MonitoringArea,
   MonitoringTarget,
   MyHope,
   PersonalTarget,
@@ -16,6 +17,11 @@ import {
 interface ListResponse {
   status: string;
   employees: MonitoringTarget[];
+}
+
+interface OrgResponse {
+  status: string;
+  areas: MonitoringArea[];
 }
 
 export interface EmployeeLogbook {
@@ -44,6 +50,11 @@ export const monitoringService = {
   async listEmployees(): Promise<MonitoringTarget[]> {
     const json = await apiRequest<ListResponse>('/api/monitoring/employees');
     return json.employees;
+  },
+
+  async listOrgTree(): Promise<MonitoringArea[]> {
+    const json = await apiRequest<OrgResponse>('/api/monitoring/org');
+    return json.areas;
   },
 
   async getEmployeeLogbook(id: number): Promise<EmployeeLogbook> {

@@ -196,6 +196,27 @@ export interface MonitoringTarget {
   };
 }
 
+export interface MonitoringManager {
+  id: number;
+  nama: string;
+  nip: string;
+}
+
+export interface MonitoringBranch {
+  id: number;
+  area_id: number;
+  area_name: string;
+  name: string;
+  code: string;
+  managers: MonitoringManager[];
+}
+
+export interface MonitoringArea {
+  id: number;
+  name: string;
+  branches: MonitoringBranch[];
+}
+
 export interface AppDatabase {
   users: UserAccount[];
   areas: Area[];

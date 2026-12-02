@@ -309,3 +309,29 @@ test('tidak ada endpoint hapus komentar', async () => {
   const res = await call(rceoCookie, '/api/comments/1', { method: 'DELETE' });
   assert.equal(res.status, 404);
 });
+
+test('monitoring org tree ter-scope dan menyertakan manajer cabang', async () => {
+  const rceoCookie = await login(RCEO_NIP, 'rceo12345');
+  const rceoOrg = await json(await call(rceoCookie, '/api/monitoring/org'));
+  assert.equal(rceoOrg.status, 'ok');
+  const bandaArea = rceoOrg.areas.find((area) => area.name === 'Kota Banda Aceh');
+  assert.ok(bandaArea, 'RCEO harus melihat area Kota Banda Aceh');
+  const kcBanda = bandaArea.branches.find((branch) => branch.name === 'KC Banda Aceh');
+  assert.ok(kcBanda, 'RCEO harus melihat cabang KC Banda Aceh');
+  assert.ok(
+    kcBanda.managers.some((manager) => manager.nip === BM_NIP),
+    'manajer BM harus disertakan'
+  );
+
+  const bmCookie = await login(BM_NIP, 'bm12345');
+  const bmOrg = await json(await call(bmCookie, '/api/monitoring/org'));
+  assert.equal(bmOrg.areas.length, 1);
+  assert.equal(bmOrg.areas[0].branches.length, 1);
+  assert.equal(bmOrg.areas[0].branches[0].name, 'KC Banda Aceh');
+
+  const staffCookie = await login(STAFF_KC_NIP, 'staff12345');
+  assert.equal((await call(staffCookie, '/api/monitoring/org')).status, 403);
+
+  const adminCookie = await login(ADMIN_NIP, 'admin12345');
+  assert.equal((await call(adminCookie, '/api/monitoring/org')).status, 403);
+});

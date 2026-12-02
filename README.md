@@ -45,6 +45,14 @@ Semua otorisasi ditegakkan **di server**; filter klien bukan batas keamanan.
 
 Route guard mencegah role membuka halaman yang bukan haknya; API tetap menjadi batas keamanan.
 
+## Monitoring Pegawai
+
+- Ditampilkan sebagai **Area cards → Branch cards → drawer BM/staff**, bukan tabel datar.
+- Filter: area, cabang, role, status kelengkapan, dan pencarian nama/NIP; state tersimpan di URL.
+- Klik cabang membuka drawer berisi BM + staff dengan progress kelengkapan dan tombol **Rekap & Komentar**.
+- RCEO melihat semua area/cabang; BM hanya cabangnya sendiri.
+- Cabang kosong tetap tampil (data dari `/api/monitoring/org`).
+
 ## Setup
 
 ```bash
@@ -104,6 +112,7 @@ Setelah migrasi berhasil, kode Sheets tidak lagi dipakai aplikasi (sisa utilitas
 - `PATCH /api/me` — ubah profil
 - `POST|DELETE /api/logbook/*` — CRUD logbook (STAFF/BM, kepemilikan dicek)
 - `GET /api/monitoring/employees`, `GET /api/monitoring/employees/:id/logbook` (BM/RCEO)
+- `GET /api/monitoring/org` — pohon Area → Cabang ter-scope (termasuk cabang kosong dan BM) untuk halaman Monitoring
 - `GET|POST /api/comments` — komentar supervisi (BM/RCEO)
 - `GET|POST|PATCH /api/admin/users`, `/api/admin/areas`, `/api/admin/branches` (ADMIN)
 - `GET /api/health`

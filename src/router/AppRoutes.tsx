@@ -95,14 +95,7 @@ const DashboardRoute: React.FC = () => {
   return <DashboardPage onNavigate={(page) => navigate(pageToPath(page))} />;
 };
 
-const MonitoringRoute: React.FC = () => {
-  const navigate = useNavigate();
-  return (
-    <MonitoringPage
-      onReviewEmployee={(employeeId) => navigate(`/manajemen/rekap?employee=${employeeId}`)}
-    />
-  );
-};
+const MonitoringRoute: React.FC = () => <MonitoringPage />;
 
 const KEKUATAN_KATEGORI: Record<string, 'HATI' | 'PIKIRAN' | 'FISIK'> = {
   hati: 'HATI',
