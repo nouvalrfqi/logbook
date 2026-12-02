@@ -59,6 +59,10 @@ vi.mock('../context/ThemeContext', () => ({
   }),
 }));
 
+vi.mock('../context/ToastContext', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), showToast: vi.fn() }),
+}));
+
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>

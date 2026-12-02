@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { MonitoringBranch, MonitoringTarget } from '../../types/logbook';
-import { ProgressBar } from './ProgressBar';
+import { CompletenessNumber } from './CompletenessNumber';
 import { aggregateEmployees, managerNames, staffCount } from './monitoringUtils';
 
 interface Props {
@@ -18,7 +18,7 @@ export const BranchCard: React.FC<Props> = ({ branch, employees, onOpen }) => {
     <button
       type="button"
       onClick={onOpen}
-      className="g-card"
+      className="g-card monitor-card"
       aria-label={`Buka detail cabang ${branch.name}`}
       style={{
         padding: 14,
@@ -29,6 +29,7 @@ export const BranchCard: React.FC<Props> = ({ branch, employees, onOpen }) => {
         background: 'var(--g-color-base-background)',
         border: '1px solid var(--g-color-line-generic)',
         borderRadius: 8,
+        boxShadow: 'var(--g-shadow-card)',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
@@ -49,19 +50,21 @@ export const BranchCard: React.FC<Props> = ({ branch, employees, onOpen }) => {
         BM: <strong style={{ color: 'var(--g-color-text-primary)' }}>{managerNames(branch)}</strong>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-        <span style={{ color: 'var(--g-color-text-secondary)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
+        <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>
           {staff} staff · {employees.length} pegawai
-        </span>
-        <strong>{stats.avg}%</strong>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <CompletenessNumber percent={stats.avg} size={18} />
+          <div style={{ fontSize: 10.5, color: 'var(--g-color-text-secondary)' }}>rata-rata</div>
+        </div>
       </div>
-      <ProgressBar percent={stats.avg} />
 
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {stats.attention > 0 && (
           <span className="g-badge g-badge-danger">{stats.attention} perlu perhatian</span>
         )}
-        {employees.length === 0 && <span className="g-badge g-badge-normal">Belum ada pegawai</span>}
+        {employees.length === 0 && <span className="g-badge g-badge-normal">Belum ada staff</span>}
       </div>
     </button>
   );

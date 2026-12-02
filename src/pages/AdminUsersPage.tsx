@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ShieldAlert, UserPlus, RefreshCw, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDatabase } from '../context/DatabaseContext';
+import { useToast } from '../context/ToastContext';
 import { orgService } from '../services/orgService';
 import { userService } from '../services/userService';
 import { Branch, Role, UserAccount } from '../types/logbook';
@@ -11,6 +12,7 @@ const ROLES: Role[] = ['STAFF', 'BM', 'RCEO', 'ADMIN'];
 
 export const AdminUsersPage: React.FC = () => {
   const { currentUser, can } = useAuth();
+  const toast = useToast();
   const { refresh } = useDatabase();
 
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -87,8 +89,11 @@ export const AdminUsersPage: React.FC = () => {
       setRole('STAFF');
       await load();
       await refresh();
+      toast.success('Pengguna ditambahkan.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menambahkan pengguna.');
+      const message = err instanceof Error ? err.message : 'Gagal menambahkan pengguna.';
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -100,8 +105,11 @@ export const AdminUsersPage: React.FC = () => {
       await userService.update(user.id, patch);
       await load();
       await refresh();
+      toast.success('Pengguna diperbarui.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memperbarui pengguna.');
+      const message = err instanceof Error ? err.message : 'Gagal memperbarui pengguna.';
+      setError(message);
+      toast.error(message);
     }
   };
 

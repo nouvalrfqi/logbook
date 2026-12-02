@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDatabase } from '../context/DatabaseContext';
+import { useToast } from '../context/ToastContext';
+import { SupervisorSectionNotes } from '../components/comments/SupervisorSectionNotes';
+import { CommentThread } from '../components/CommentThread';
+import { commentsFor, commentsForEmployee } from '../utils/supervisorComments';
 import { logbookService } from '../services/logbookService';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 export const RencanaKerjaPage: React.FC = () => {
   const { currentUser, can } = useAuth();
+  const toast = useToast();
   const { db, refresh } = useDatabase();
   const [tahun, setTahun] = useState(2026);
   const [program, setProgram] = useState('');
@@ -17,8 +22,12 @@ export const RencanaKerjaPage: React.FC = () => {
 
   if (!currentUser) return null;
   const canWrite = can('logbook.write');
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
   const rows = db.rencanaKerjaTahunan.filter(
     (r) => r.employee_id === currentUser.id && r.tahun === tahun
+  );
+  const commentedRows = rows.filter(
+    (r) => commentsFor(myComments, 'RENCANA_KERJA', r.id, currentUser.id).length > 0
   );
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -30,8 +39,11 @@ export const RencanaKerjaPage: React.FC = () => {
       setProgram('');
       setKeterangan('');
       await refresh();
+      toast.success('Program kerja tersimpan.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan.');
+      const message = err instanceof Error ? err.message : 'Gagal menyimpan.';
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -47,8 +59,11 @@ export const RencanaKerjaPage: React.FC = () => {
         checked,
       });
       await refresh();
+      toast.success('Rencana kerja diperbarui.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memperbarui sel.');
+      const message = err instanceof Error ? err.message : 'Gagal memperbarui sel.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -56,8 +71,11 @@ export const RencanaKerjaPage: React.FC = () => {
     try {
       await logbookService.deleteRencanaKerja(id);
       await refresh();
+      toast.success('Program kerja dihapus.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus.');
+      const message = err instanceof Error ? err.message : 'Gagal menghapus.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -75,6 +93,12 @@ export const RencanaKerjaPage: React.FC = () => {
           <option value={2027}>2027</option>
         </select>
       </div>
+
+      <SupervisorSectionNotes
+        employeeId={currentUser.id}
+        section="RENCANA_KERJA"
+        comments={myComments}
+      />
 
       {canWrite && (
         <form onSubmit={handleAdd} className="g-card" style={{ padding: 16, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -180,6 +204,36 @@ export const RencanaKerjaPage: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {commentedRows.length > 0 && (
+        <div className="g-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>Catatan Atasan per Program</div>
+          {commentedRows.map((r) => (
+            <div
+              key={r.id}
+              style={{
+                padding: 10,
+                borderRadius: 8,
+                background: 'var(--g-color-base-generic)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              <div style={{ fontSize: 12.5, fontWeight: 600 }}>{r.program}</div>
+              <CommentThread
+                employeeId={currentUser.id}
+                section="RENCANA_KERJA"
+                recordId={r.id}
+                comments={myComments}
+                canComment={false}
+                onCreated={() => undefined}
+                label="Komentar Atasan"
+              />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

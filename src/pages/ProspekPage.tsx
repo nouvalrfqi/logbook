@@ -2,12 +2,18 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Download, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDatabase } from '../context/DatabaseContext';
+import { useToast } from '../context/ToastContext';
+import { SupervisorSectionNotes } from '../components/comments/SupervisorSectionNotes';
+import { CommentCountButton } from '../components/comments/CommentCountButton';
+import { CommentThread } from '../components/CommentThread';
+import { commentsFor, commentsForEmployee } from '../utils/supervisorComments';
 import { logbookService } from '../services/logbookService';
 import { PROSPEK_META } from '../data/prospek';
 import { ProspekKategori } from '../types/logbook';
 
 export const ProspekPage: React.FC<{ kategori: ProspekKategori }> = ({ kategori }) => {
   const { currentUser, can } = useAuth();
+  const toast = useToast();
   const { db, refresh } = useDatabase();
   const meta = PROSPEK_META[kategori];
 
@@ -27,9 +33,12 @@ export const ProspekPage: React.FC<{ kategori: ProspekKategori }> = ({ kategori 
   const [monitoring, setMonitoring] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [openCommentId, setOpenCommentId] = useState<number | null>(null);
 
   if (!currentUser) return null;
   const canWrite = can('logbook.write');
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
+  const colCount = 7 + (meta.jumlahCol ? 1 : 0) + (meta.potensiCol ? 1 : 0) + (canWrite ? 1 : 0);
 
   const rows = db.prospekItems
     .filter((p) => p.kategori === kategori)
@@ -82,8 +91,11 @@ export const ProspekPage: React.FC<{ kategori: ProspekKategori }> = ({ kategori 
       });
       resetForm();
       await refresh();
+      toast.success('Data prospek tersimpan.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan.');
+      const message = err instanceof Error ? err.message : 'Gagal menyimpan.';
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -93,8 +105,11 @@ export const ProspekPage: React.FC<{ kategori: ProspekKategori }> = ({ kategori 
     try {
       await logbookService.deleteProspek(id);
       await refresh();
+      toast.success('Data prospek dihapus.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus.');
+      const message = err instanceof Error ? err.message : 'Gagal menghapus.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -151,6 +166,8 @@ export const ProspekPage: React.FC<{ kategori: ProspekKategori }> = ({ kategori 
         </div>
       </div>
 
+      <SupervisorSectionNotes employeeId={currentUser.id} section="PROSPEK" comments={myComments} />
+
       {canWrite && (
         <form onSubmit={handleAdd} className="g-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 14, fontWeight: 600 }}>Tambah Data {meta.label}</div>
@@ -199,52 +216,81 @@ export const ProspekPage: React.FC<{ kategori: ProspekKategori }> = ({ kategori 
                 {meta.potensiCol && <th>{meta.potensiCol}</th>}
                 <th>Marketing &amp; Kunjungan</th>
                 <th>Monitoring Rutin</th>
+                <th>Komentar</th>
                 {canWrite && <th>Aksi</th>}
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={canWrite ? 9 : 8} style={{ textAlign: 'center', color: 'var(--g-color-text-secondary)' }}>
+                  <td colSpan={colCount} style={{ textAlign: 'center', color: 'var(--g-color-text-secondary)' }}>
                     Belum ada data pada {meta.label}.
                   </td>
                 </tr>
               ) : (
-                rows.map((r, i) => (
-                  <tr key={r.id}>
-                    <td>{i + 1}</td>
-                    <td style={{ fontWeight: 600 }}>{r.nama}</td>
-                    {meta.jumlahCol && <td>{r.jumlah ?? '-'}</td>}
-                    <td>
-                      <div>{r.alamat || '-'}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>
-                        {r.wilayah ? `${r.wilayah}, ` : ''}{r.kota}
-                      </div>
-                    </td>
-                    <td>
-                      <div>{r.kontak_person ? `${r.kontak_person} • ` : ''}{r.no_hp_kantor || '-'}</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{r.alamat_email || '-'}</div>
-                    </td>
-                    {meta.potensiCol && <td>{r.potensi || '-'}</td>}
-                    <td>
-                      <div><strong>{r.marketing_pic}</strong> ({r.tanggal_kunjungan})</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{r.keterangan_kunjungan || '-'}</div>
-                    </td>
-                    <td>{r.monitoring_rutin || '-'}</td>
-                    {canWrite && (
-                      <td>
-                        <button
-                          type="button"
-                          className="g-btn g-btn-danger"
-                          style={{ height: 28, padding: '0 8px' }}
-                          onClick={() => void handleDelete(r.id)}
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                rows.map((r, i) => {
+                  const recordComments = commentsFor(myComments, 'PROSPEK', r.id, currentUser.id);
+                  return (
+                    <React.Fragment key={r.id}>
+                      <tr>
+                        <td>{i + 1}</td>
+                        <td style={{ fontWeight: 600 }}>{r.nama}</td>
+                        {meta.jumlahCol && <td>{r.jumlah ?? '-'}</td>}
+                        <td>
+                          <div>{r.alamat || '-'}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>
+                            {r.wilayah ? `${r.wilayah}, ` : ''}{r.kota}
+                          </div>
+                        </td>
+                        <td>
+                          <div>{r.kontak_person ? `${r.kontak_person} • ` : ''}{r.no_hp_kantor || '-'}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{r.alamat_email || '-'}</div>
+                        </td>
+                        {meta.potensiCol && <td>{r.potensi || '-'}</td>}
+                        <td>
+                          <div><strong>{r.marketing_pic}</strong> ({r.tanggal_kunjungan})</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>{r.keterangan_kunjungan || '-'}</div>
+                        </td>
+                        <td>{r.monitoring_rutin || '-'}</td>
+                        <td>
+                          <CommentCountButton
+                            count={recordComments.length}
+                            onClick={() =>
+                              setOpenCommentId(openCommentId === r.id ? null : r.id)
+                            }
+                          />
+                        </td>
+                        {canWrite && (
+                          <td>
+                            <button
+                              type="button"
+                              className="g-btn g-btn-danger"
+                              style={{ height: 28, padding: '0 8px' }}
+                              onClick={() => void handleDelete(r.id)}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                      {openCommentId === r.id && (
+                        <tr>
+                          <td colSpan={colCount} style={{ background: 'var(--g-color-base-generic)' }}>
+                            <CommentThread
+                              employeeId={currentUser.id}
+                              section="PROSPEK"
+                              recordId={r.id}
+                              comments={myComments}
+                              canComment={false}
+                              onCreated={() => undefined}
+                              label="Komentar Atasan"
+                            />
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })
               )}
             </tbody>
           </table>

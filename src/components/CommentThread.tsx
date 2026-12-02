@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Send, MessageSquare, Pencil } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { commentService } from '../services/commentService';
 import { LogbookSection, SupervisoryComment } from '../types/logbook';
 import { TANGGAPAN_MAX_LENGTH, formatTanggapanDate, validateTanggapanInput } from '../utils/tanggapan';
@@ -30,6 +31,7 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
   defaultOpen,
 }) => {
   const { currentUser } = useAuth();
+  const toast = useToast();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,11 +68,14 @@ export const CommentThread: React.FC<CommentThreadProps> = ({
     setError(null);
     try {
       await commentService.create({ employeeId, section, recordId, body: draft.trim() });
+      toast.success(editing ? 'Komentar diperbarui.' : 'Komentar tersimpan.');
       setDraft('');
       setEditing(false);
       onCreated();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengirim komentar.');
+      const message = err instanceof Error ? err.message : 'Gagal mengirim komentar.';
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }

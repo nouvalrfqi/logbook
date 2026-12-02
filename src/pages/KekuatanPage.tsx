@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { useDatabase } from '../context/DatabaseContext';
+import { SupervisorSectionNotes } from '../components/comments/SupervisorSectionNotes';
+import { commentsForEmployee } from '../utils/supervisorComments';
 import { logbookService } from '../services/logbookService';
 import { KekuatanKategori, KekuatanTanggapan } from '../types/logbook';
 import {
@@ -19,6 +22,7 @@ const TITLES: Record<KekuatanKategori, { title: string; subtitle: string }> = {
 
 export const KekuatanPage: React.FC<{ kategori: KekuatanKategori }> = ({ kategori }) => {
   const { currentUser, can } = useAuth();
+  const toast = useToast();
   const { db, refresh } = useDatabase();
 
   const [periodeStart, setPeriodeStart] = useState('2026-10-01');
@@ -31,6 +35,7 @@ export const KekuatanPage: React.FC<{ kategori: KekuatanKategori }> = ({ kategor
 
   if (!currentUser) return null;
 
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
   const masters = db.kekuatanMaster.filter((m) => m.kategori === kategori);
   const activeMasterId = selectedMasterId || masters[0]?.id || 0;
   const canWrite = can('logbook.write');
@@ -72,8 +77,11 @@ export const KekuatanPage: React.FC<{ kategori: KekuatanKategori }> = ({ kategor
       setTarget('');
       setRealisasi('');
       await refresh();
+      toast.success('Realisasi Kekuatan tersimpan.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan.');
+      const message = err instanceof Error ? err.message : 'Gagal menyimpan.';
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -84,8 +92,11 @@ export const KekuatanPage: React.FC<{ kategori: KekuatanKategori }> = ({ kategor
     try {
       await logbookService.deleteKekuatan(id);
       await refresh();
+      toast.success('Catatan Kekuatan dihapus.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus.');
+      const message = err instanceof Error ? err.message : 'Gagal menghapus.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -97,6 +108,12 @@ export const KekuatanPage: React.FC<{ kategori: KekuatanKategori }> = ({ kategor
           {TITLES[kategori].subtitle}
         </p>
       </div>
+
+      <SupervisorSectionNotes
+        employeeId={currentUser.id}
+        section="KEKUATAN"
+        comments={myComments}
+      />
 
       <div className="g-card" style={{ padding: 16 }}>
         <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
@@ -266,8 +283,8 @@ export const KekuatanPage: React.FC<{ kategori: KekuatanKategori }> = ({ kategor
         </div>
         <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--g-color-text-secondary)' }}>
           {showBmColumn
-            ? 'Tanggapan BM dan RCEO bersifat read-only bagi pegawai. Tanggapan ditambahkan melalui menu Rekap & Komentar.'
-            : 'Tanggapan RCEO bersifat read-only bagi pegawai. Tanggapan ditambahkan melalui menu Rekap & Komentar oleh RCEO.'}
+            ? 'Tanggapan BM dan RCEO bersifat read-only bagi pegawai. Tanggapan ditambahkan melalui Monitoring Pegawai → pilih cabang → pilih pegawai.'
+            : 'Tanggapan RCEO bersifat read-only bagi pegawai. Tanggapan ditambahkan melalui Monitoring Pegawai → pilih cabang → pilih pegawai oleh RCEO.'}
         </p>
       </div>
     </div>

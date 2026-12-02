@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DatabaseProvider } from './context/DatabaseContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
 import { AppRoutes } from './router/AppRoutes';
 
 const DatabaseLayer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -13,13 +14,15 @@ const DatabaseLayer: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <DatabaseLayer>
-            <AppRoutes />
-          </DatabaseLayer>
-        </BrowserRouter>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <DatabaseLayer>
+              <AppRoutes />
+            </DatabaseLayer>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 };

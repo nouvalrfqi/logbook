@@ -61,7 +61,7 @@ export function matchesStatus(percent: number, status: MonitorStatus): boolean {
 
 export function statusColor(percent: number): string {
   if (percent >= 80) return 'var(--g-color-base-positive)';
-  if (percent >= 40) return 'var(--g-color-base-warning)';
+  if (percent >= 50) return 'var(--g-color-base-warning)';
   return 'var(--g-color-base-danger)';
 }
 

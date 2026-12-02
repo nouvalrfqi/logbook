@@ -32,7 +32,6 @@ import {
   BookOpen,
   UserCog,
   Network,
-  FileBarChart,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -136,7 +135,6 @@ export const NAV_GROUPS: NavGroup[] = [
     roles: REVIEW_ROLES,
     items: [
       { id: 'monitoring', label: 'Monitoring Pegawai', icon: <ClipboardCheck size={17} />, roles: REVIEW_ROLES },
-      { id: 'rekap-laporan', label: 'Rekap & Komentar', icon: <FileBarChart size={17} />, roles: REVIEW_ROLES },
     ],
   },
   {

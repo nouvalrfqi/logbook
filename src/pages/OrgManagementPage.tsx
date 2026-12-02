@@ -2,11 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ShieldAlert, Plus, Trash2, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDatabase } from '../context/DatabaseContext';
+import { useToast } from '../context/ToastContext';
 import { orgService } from '../services/orgService';
 import { Area, Branch } from '../types/logbook';
 
 export const OrgManagementPage: React.FC = () => {
   const { can } = useAuth();
+  const toast = useToast();
   const { refresh } = useDatabase();
 
   const [areas, setAreas] = useState<Area[]>([]);
@@ -57,8 +59,11 @@ export const OrgManagementPage: React.FC = () => {
       setAreaName('');
       await load();
       await refresh();
+      toast.success('Area ditambahkan.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal membuat area.');
+      const message = err instanceof Error ? err.message : 'Gagal membuat area.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -69,8 +74,11 @@ export const OrgManagementPage: React.FC = () => {
       await orgService.deleteArea(id);
       await load();
       await refresh();
+      toast.success('Area dihapus.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus area.');
+      const message = err instanceof Error ? err.message : 'Gagal menghapus area.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -91,8 +99,11 @@ export const OrgManagementPage: React.FC = () => {
       setBranchCode('');
       await load();
       await refresh();
+      toast.success('Cabang ditambahkan.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal membuat cabang.');
+      const message = err instanceof Error ? err.message : 'Gagal membuat cabang.';
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -103,8 +114,11 @@ export const OrgManagementPage: React.FC = () => {
       await orgService.deleteBranch(id);
       await load();
       await refresh();
+      toast.success('Cabang dihapus.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus cabang.');
+      const message = err instanceof Error ? err.message : 'Gagal menghapus cabang.';
+      setError(message);
+      toast.error(message);
     }
   };
 

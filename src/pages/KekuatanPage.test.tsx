@@ -61,6 +61,10 @@ vi.mock('../context/DatabaseContext', () => ({
   useDatabase: () => ({ db: database, refresh: state.refresh, loading: false, error: null }),
 }));
 
+vi.mock('../context/ToastContext', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), showToast: vi.fn() }),
+}));
+
 describe('KekuatanPage — tanggapan supervisi sesuai role', () => {
   beforeEach(() => {
     state.can.mockReset();

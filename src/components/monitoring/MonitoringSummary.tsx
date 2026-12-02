@@ -1,7 +1,7 @@
 import React from 'react';
 import { Building2, Network, Users, AlertTriangle, Gauge } from 'lucide-react';
 import { MonitoringArea, MonitoringTarget } from '../../types/logbook';
-import { ProgressBar } from './ProgressBar';
+import { CompletenessNumber } from './CompletenessNumber';
 import { aggregateEmployees } from './monitoringUtils';
 
 interface Props {
@@ -42,26 +42,27 @@ const Metric: React.FC<{
 export const MonitoringSummary: React.FC<Props> = ({ employees, areas, branchCount }) => {
   const stats = aggregateEmployees(employees);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-          gap: 10,
-        }}
-      >
-        <Metric icon={<Users size={16} />} label="Pegawai (terfilter)" value={stats.total} />
-        <Metric icon={<Building2 size={16} />} label="Cabang" value={branchCount} />
-        <Metric icon={<Network size={16} />} label="Area" value={areas.length} />
-        <Metric
-          icon={<AlertTriangle size={16} />}
-          label="Perlu perhatian (<50%)"
-          value={stats.attention}
-          danger={stats.attention > 0}
-        />
-        <Metric icon={<Gauge size={16} />} label="Rata-rata kelengkapan" value={`${stats.avg}%`} />
-      </div>
-      <ProgressBar percent={stats.avg} height={8} />
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+        gap: 10,
+      }}
+    >
+      <Metric icon={<Users size={16} />} label="Pegawai (terfilter)" value={stats.total} />
+      <Metric icon={<Building2 size={16} />} label="Cabang" value={branchCount} />
+      <Metric icon={<Network size={16} />} label="Area" value={areas.length} />
+      <Metric
+        icon={<AlertTriangle size={16} />}
+        label="Perlu perhatian (<50%)"
+        value={stats.attention}
+        danger={stats.attention > 0}
+      />
+      <Metric
+        icon={<Gauge size={16} />}
+        label="Rata-rata kelengkapan"
+        value={<CompletenessNumber percent={stats.avg} size={20} />}
+      />
     </div>
   );
 };

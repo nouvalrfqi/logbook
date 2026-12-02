@@ -38,8 +38,9 @@ Semua otorisasi ditegakkan **di server**; filter klien bukan batas keamanan.
 | `/logbook/kekuatan/:kategori` | Kekuatan (`hati`/`pikiran`/`fisik`) | STAFF, BM |
 | `/logbook/my-hope`, `/logbook/dominan-activity`, `/logbook/target-personal`, `/logbook/plan-riil`, `/logbook/rencana-kerja` | Section logbook | STAFF, BM |
 | `/logbook/prospek/:kategori` | 9 daftar prospek | STAFF, BM |
-| `/manajemen` | Monitoring pegawai | BM, RCEO |
-| `/manajemen/rekap?employee=:id` | Rekap & komentar | BM, RCEO |
+| `/manajemen` | Monitoring: area accordion + branch cards | BM, RCEO |
+| `/manajemen/cabang/:branchId` | Detail cabang (BM + staff, angka kelengkapan) | BM, RCEO |
+| `/manajemen/cabang/:branchId/pegawai/:employeeId` | Rekap & komentar (hanya lewat alur cabang → pegawai) | BM, RCEO |
 | `/admin/pengguna` | Manajemen pengguna | ADMIN |
 | `/admin/area-cabang` | Area & cabang | ADMIN |
 
@@ -47,11 +48,23 @@ Route guard mencegah role membuka halaman yang bukan haknya; API tetap menjadi b
 
 ## Monitoring Pegawai
 
-- Ditampilkan sebagai **Area cards → Branch cards → drawer BM/staff**, bukan tabel datar.
-- Filter: area, cabang, role, status kelengkapan, dan pencarian nama/NIP; state tersimpan di URL.
-- Klik cabang membuka drawer berisi BM + staff dengan progress kelengkapan dan tombol **Rekap & Komentar**.
+Alurnya: **Monitoring → Detail Cabang → Rekap pegawai**.
+
+- `/manajemen`: area ditampilkan sebagai section accordion (`Area : ...`) berisi branch cards.
+  - Filter minimal: pencarian nama/NIP + status kelengkapan.
+  - Angka rata-rata berwarna (merah <50%, oranye 50–79%, hijau ≥80%); tanpa progress bar.
+  - Branch card memiliki hover/elevation dan membuka halaman cabang.
+- `/manajemen/cabang/:branchId`: overview cabang berisi BM + staff, kelengkapan berwarna, section yang belum diisi, dan tombol Rekap.
+- `/manajemen/cabang/:branchId/pegawai/:employeeId`: Rekap & komentar **tanpa dropdown pegawai**.
+  - Hanya bisa dibuka setelah memilih pegawai dari halaman cabang (guard sessionStorage per tab).
+  - Refresh tetap aman; akses URL langsung dialihkan ke `/manajemen`.
+  - Route lama `/manajemen/rekap?employee=` dialihkan ke `/manajemen`.
 - RCEO melihat semua area/cabang; BM hanya cabangnya sendiri.
 - Cabang kosong tetap tampil (data dari `/api/monitoring/org`).
+
+## Production
+
+Lihat [PRODUCTION-CHECKLIST.md](./PRODUCTION-CHECKLIST.md) sebelum deploy. Fitur **Catatan Section** saat ini dinonaktifkan melalui `VITE_ENABLE_SECTION_COMMENTS=false`; tanyakan ke client sebelum production.
 
 ## Setup
 

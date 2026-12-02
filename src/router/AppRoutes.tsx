@@ -23,12 +23,14 @@ import {
 import { RencanaKerjaPage } from '../pages/RencanaKerjaPage';
 import { ProspekPage } from '../pages/ProspekPage';
 import { MonitoringPage } from '../pages/MonitoringPage';
+import { BranchOverviewPage } from '../pages/BranchOverviewPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { OrgManagementPage } from '../pages/OrgManagementPage';
 import { RekapLaporanPage } from '../pages/RekapLaporanPage';
 import { PROSPEK_META } from '../data/prospek';
 import { ProspekKategori, Role } from '../types/logbook';
 import { pageToPath } from './paths';
+import { RequireReviewFlow } from './RequireReviewFlow';
 
 const FullScreenLoader: React.FC = () => (
   <div
@@ -195,13 +197,24 @@ export const AppRoutes: React.FC = () => (
           }
         />
         <Route
-          path="rekap"
+          path="cabang/:branchId"
           element={
             <RequireRole roles={['BM', 'RCEO']}>
-              <RekapLaporanPage />
+              <BranchOverviewPage />
             </RequireRole>
           }
         />
+        <Route
+          path="cabang/:branchId/pegawai/:employeeId"
+          element={
+            <RequireRole roles={['BM', 'RCEO']}>
+              <RequireReviewFlow>
+                <RekapLaporanPage />
+              </RequireReviewFlow>
+            </RequireRole>
+          }
+        />
+        <Route path="rekap" element={<Navigate to="/manajemen" replace />} />
       </Route>
 
       <Route path="admin" element={<Outlet />}>

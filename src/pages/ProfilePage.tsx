@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Save, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { authService } from '../services/authService';
 
 export const ProfilePage: React.FC = () => {
   const { currentUser, setCurrentUser } = useAuth();
+  const toast = useToast();
 
   const [nama, setNama] = useState(currentUser?.nama || '');
   const [jabatan, setJabatan] = useState(currentUser?.jabatan || '');
@@ -27,9 +29,12 @@ export const ProfilePage: React.FC = () => {
       });
       setCurrentUser(updated);
       setSaved(true);
+      toast.success('Profil diperbarui.');
       window.setTimeout(() => setSaved(false), 2500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan profil.');
+      const message = err instanceof Error ? err.message : 'Gagal menyimpan profil.';
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

@@ -6,15 +6,13 @@ import { monitoringService } from '../services/monitoringService';
 import { MonitoringArea, MonitoringTarget } from '../types/logbook';
 import { MonitoringFilters } from '../components/monitoring/MonitoringFilters';
 import { MonitoringSummary } from '../components/monitoring/MonitoringSummary';
-import { AreaCard } from '../components/monitoring/AreaCard';
-import { BranchDrawer } from '../components/monitoring/BranchDrawer';
+import { AreaSection } from '../components/monitoring/AreaSection';
 import {
   MonitorFilters,
-  MonitorRoleFilter,
   MonitorStatus,
-  employeesForBranch,
   filterEmployees,
 } from '../components/monitoring/monitoringUtils';
+import { clearReviewFlow } from '../router/reviewFlow';
 
 export const MonitoringPage: React.FC = () => {
   const { currentUser } = useAuth();
@@ -30,24 +28,19 @@ export const MonitoringPage: React.FC = () => {
   const canReview = currentUser?.role === 'BM' || currentUser?.role === 'RCEO';
 
   const statusParam = searchParams.get('status');
-  const roleParam = searchParams.get('role');
   const status: MonitorStatus =
     statusParam === 'attention' || statusParam === 'complete' ? statusParam : 'all';
-  const role: MonitorRoleFilter =
-    roleParam === 'STAFF' || roleParam === 'BM' ? roleParam : 'ALL';
 
   const filters: MonitorFilters = useMemo(
     () => ({
-      areaId: Number(searchParams.get('area')) || null,
-      branchFilterId: Number(searchParams.get('bf')) || null,
-      role: isBm ? 'STAFF' : role,
+      areaId: null,
+      branchFilterId: null,
+      role: 'ALL',
       status,
       query: searchParams.get('q') || '',
     }),
-    [searchParams, isBm, role, status]
+    [searchParams, status]
   );
-
-  const drawerBranchId = Number(searchParams.get('branch')) || null;
 
   const load = useCallback(async () => {
     if (!canReview) return;
@@ -68,6 +61,7 @@ export const MonitoringPage: React.FC = () => {
   }, [canReview]);
 
   useEffect(() => {
+    clearReviewFlow();
     void load();
   }, [load]);
 
@@ -77,27 +71,14 @@ export const MonitoringPage: React.FC = () => {
         const next = new URLSearchParams(
           typeof window !== 'undefined' ? window.location.search : prev
         );
-        const setOrDelete = (
-          key: string,
-          value: string | number | null | undefined,
-          defaultValue = ''
-        ) => {
-          if (value === null || value === undefined || value === '' || value === defaultValue) {
-            next.delete(key);
-          } else {
-            next.set(key, String(value));
-          }
-        };
-
-        if ('areaId' in patch) {
-          setOrDelete('area', patch.areaId);
-          next.delete('bf');
+        if ('status' in patch) {
+          if (!patch.status || patch.status === 'all') next.delete('status');
+          else next.set('status', patch.status);
         }
-        if ('branchFilterId' in patch) setOrDelete('bf', patch.branchFilterId);
-        if ('role' in patch) setOrDelete('role', patch.role, 'ALL');
-        if ('status' in patch) setOrDelete('status', patch.status, 'all');
-        if ('query' in patch) setOrDelete('q', patch.query);
-
+        if ('query' in patch) {
+          if (!patch.query) next.delete('q');
+          else next.set('q', patch.query);
+        }
         return next;
       },
       { replace: true }
@@ -108,39 +89,12 @@ export const MonitoringPage: React.FC = () => {
     setSearchParams(new URLSearchParams(), { replace: true });
   };
 
-  const openBranch = (branchId: number) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(
-          typeof window !== 'undefined' ? window.location.search : prev
-        );
-        next.set('branch', String(branchId));
-        return next;
-      },
-      { replace: true }
-    );
-  };
-
-  const closeBranch = () => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(
-          typeof window !== 'undefined' ? window.location.search : prev
-        );
-        next.delete('branch');
-        return next;
-      },
-      { replace: true }
-    );
-  };
-
   const filteredEmployees = useMemo(
     () => filterEmployees(employees, filters, areas),
     [employees, filters, areas]
   );
 
-  const hasNarrowFilter =
-    filters.role !== 'ALL' || filters.status !== 'all' || filters.query.trim() !== '';
+  const hasFilter = filters.status !== 'all' || filters.query.trim() !== '';
 
   const visibleAreas = useMemo(() => {
     const branchIdsWithMatches = new Set(
@@ -150,26 +104,16 @@ export const MonitoringPage: React.FC = () => {
     );
 
     return areas
-      .filter((area) => !filters.areaId || area.id === filters.areaId)
       .map((area) => ({
         ...area,
-        branches: area.branches.filter((branch) => {
-          if (filters.branchFilterId) return branch.id === filters.branchFilterId;
-          if (!hasNarrowFilter) return true;
-          return branchIdsWithMatches.has(branch.id);
-        }),
+        branches: area.branches.filter(
+          (branch) => !hasFilter || branchIdsWithMatches.has(branch.id)
+        ),
       }))
       .filter((area) => area.branches.length > 0);
-  }, [areas, filters.areaId, filters.branchFilterId, filteredEmployees, hasNarrowFilter]);
+  }, [areas, filteredEmployees, hasFilter]);
 
   const branchCount = visibleAreas.reduce((sum, area) => sum + area.branches.length, 0);
-
-  const allBranches = useMemo(() => areas.flatMap((area) => area.branches), [areas]);
-  const drawerBranch =
-    drawerBranchId === null ? null : allBranches.find((branch) => branch.id === drawerBranchId) ?? null;
-  const drawerEmployees = drawerBranch
-    ? employeesForBranch(filteredEmployees, drawerBranch.id)
-    : [];
 
   if (!currentUser || !canReview) {
     return (
@@ -198,7 +142,7 @@ export const MonitoringPage: React.FC = () => {
             <Users size={19} /> Monitoring Pegawai
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--g-color-text-secondary)' }}>
-            Pantau progres per area dan cabang. Klik card cabang untuk melihat BM dan staff.
+            Pilih area lalu cabang untuk melihat BM, staff, dan progres logbook.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -214,13 +158,7 @@ export const MonitoringPage: React.FC = () => {
 
       {!loading && (
         <>
-          <MonitoringFilters
-            areas={areas}
-            filters={filters}
-            isBm={isBm}
-            onChange={updateFilters}
-            onReset={resetFilters}
-          />
+          <MonitoringFilters filters={filters} onChange={updateFilters} onReset={resetFilters} />
 
           <MonitoringSummary
             employees={filteredEmployees}
@@ -230,42 +168,36 @@ export const MonitoringPage: React.FC = () => {
 
           {filteredEmployees.length === 0 && (
             <div className="g-card" style={{ padding: 18, fontSize: 13, color: 'var(--g-color-text-secondary)' }}>
-              Tidak ada pegawai yang cocok dengan filter. Coba ubah area/cabang/status atau reset filter.
+              Tidak ada pegawai yang cocok dengan filter. Coba ubah status/pencarian atau reset filter.
             </div>
           )}
 
           {visibleAreas.length === 0 ? (
             <div className="g-card" style={{ padding: 18, fontSize: 13, color: 'var(--g-color-text-secondary)' }}>
-              Tidak ada area/cabang dalam cakupan filter ini.
+              Tidak ada area/cabang dalam cakupan.
             </div>
           ) : (
-            visibleAreas.map((area) => {
-              const branchIds = new Set(area.branches.map((branch) => branch.id));
-              const areaEmployees = filteredEmployees.filter(
-                (employee) =>
-                  employee.branch_id !== null && branchIds.has(employee.branch_id)
-              );
-              return (
-                <AreaCard
-                  key={area.id}
-                  area={area}
-                  branches={area.branches}
-                  employees={areaEmployees}
-                  onOpenBranch={openBranch}
-                />
-              );
-            })
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {visibleAreas.map((area) => {
+                const branchIds = new Set(area.branches.map((branch) => branch.id));
+                const areaEmployees = filteredEmployees.filter(
+                  (employee) =>
+                    employee.branch_id !== null && branchIds.has(employee.branch_id)
+                );
+                return (
+                  <AreaSection
+                    key={area.id}
+                    area={area}
+                    employees={areaEmployees}
+                    onOpenBranch={(branchId) => navigate(`/manajemen/cabang/${branchId}`)}
+                    forceOpen={hasFilter}
+                    defaultOpen={areas.length === 1}
+                  />
+                );
+              })}
+            </div>
           )}
         </>
-      )}
-
-      {drawerBranch && (
-        <BranchDrawer
-          branch={drawerBranch}
-          employees={drawerEmployees}
-          onClose={closeBranch}
-          onOpenEmployee={(employeeId) => navigate(`/manajemen/rekap?employee=${employeeId}`)}
-        />
       )}
     </div>
   );

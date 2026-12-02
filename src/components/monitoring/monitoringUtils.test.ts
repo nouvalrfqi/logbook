@@ -7,6 +7,7 @@ import {
   filterEmployees,
   initials,
   managerNames,
+  statusColor,
   type MonitorFilters,
 } from './monitoringUtils';
 
@@ -128,5 +129,12 @@ describe('helpers', () => {
     expect(managerNames(areas[0].branches[0])).toBe('BM A');
     expect(managerNames(areas[0].branches[1])).toBe('Belum ada BM');
     expect(initials('E2E Staff A')).toBe('ES');
+  });
+
+  it('statusColor: merah <50, oranye 50-79, hijau >=80', () => {
+    expect(statusColor(30)).toBe('var(--g-color-base-danger)');
+    expect(statusColor(50)).toBe('var(--g-color-base-warning)');
+    expect(statusColor(79)).toBe('var(--g-color-base-warning)');
+    expect(statusColor(80)).toBe('var(--g-color-base-positive)');
   });
 });

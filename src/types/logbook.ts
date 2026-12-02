@@ -224,6 +224,7 @@ export interface AppDatabase {
   kekuatanMaster: KekuatanMaster[];
   kekuatanRealisasi: KekuatanRealisasi[];
   kekuatanTanggapan: KekuatanTanggapan[];
+  comments: SupervisoryComment[];
   myHopes: MyHope[];
   dominantActivities: DominantActivity[];
   personalTargets: PersonalTarget[];
@@ -240,6 +241,7 @@ export const EMPTY_DATABASE: AppDatabase = {
   kekuatanMaster: [],
   kekuatanRealisasi: [],
   kekuatanTanggapan: [],
+  comments: [],
   myHopes: [],
   dominantActivities: [],
   personalTargets: [],

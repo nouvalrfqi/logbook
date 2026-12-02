@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest } from '../services/api';
 import { AppDatabase, EMPTY_DATABASE } from '../types/logbook';
+import { captureMainScroll, restoreMainScroll } from '../utils/scroll';
 
 interface DatabaseContextValue {
   db: AppDatabase;
@@ -35,10 +36,12 @@ export const DatabaseProvider: React.FC<DatabaseProviderProps> = ({ children, en
       return;
     }
     setLoading(true);
+    const scrollTop = captureMainScroll();
     try {
       const json = await apiRequest<SnapshotResponse>('/api/snapshot');
       setDb(json.data);
       setError(null);
+      restoreMainScroll(scrollTop);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat data.');
     } finally {

@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ShieldAlert, RefreshCw, FileBarChart } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { ShieldAlert, RefreshCw, FileBarChart, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { monitoringService, EmployeeLogbook } from '../services/monitoringService';
-import { MonitoringTarget } from '../types/logbook';
 import { RecapHeader } from '../components/recap/RecapHeader';
 import { RecapSectionNav, RecapNavItem } from '../components/recap/RecapSectionNav';
+import { RecapSectionsProvider } from '../components/recap/RecapSectionsContext';
 import { RecapKekuatan } from '../components/recap/RecapKekuatan';
 import { RecapMyHope } from '../components/recap/RecapMyHope';
 import { RecapDominant } from '../components/recap/RecapDominant';
@@ -14,71 +15,54 @@ import { RecapPlanRiil } from '../components/recap/RecapPlanRiil';
 import { RecapRencanaGrid } from '../components/recap/RecapRencanaGrid';
 import { RecapProspek } from '../components/recap/RecapProspek';
 import { sectionCounts } from '../components/recap/recapUtils';
+import { Breadcrumbs } from '../components/monitoring/Breadcrumbs';
+import { captureMainScroll, restoreMainScroll } from '../utils/scroll';
 
 export const RekapLaporanPage: React.FC = () => {
   const { currentUser } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const employeeParam = Number(searchParams.get('employee')) || null;
-  const [employees, setEmployees] = useState<MonitoringTarget[]>([]);
-  const [selectedId, setSelectedId] = useState<number | null>(employeeParam);
+  const toast = useToast();
+  const navigate = useNavigate();
+  const params = useParams();
+  const branchId = Number(params.branchId) || null;
+  const employeeId = Number(params.employeeId) || null;
+
   const [logbook, setLogbook] = useState<EmployeeLogbook | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
 
   const canReview = currentUser?.role === 'BM' || currentUser?.role === 'RCEO';
 
-  const loadEmployees = useCallback(async () => {
-    if (!canReview) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const list = await monitoringService.listEmployees();
-      setEmployees(list);
-      setSelectedId((prev) => {
-        if (prev !== null && list.some((emp) => emp.id === prev)) return prev;
-        return list[0]?.id ?? null;
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memuat pegawai.');
-    } finally {
-      setLoading(false);
-    }
-  }, [canReview]);
-
-  const loadLogbook = useCallback(async (employeeId: number) => {
-    setLoading(true);
-    setError(null);
-    try {
-      setLogbook(await monitoringService.getEmployeeLogbook(employeeId));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memuat logbook pegawai.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (options: { silent?: boolean } = {}) => {
+      if (!canReview || employeeId === null) return;
+      const scrollTop = captureMainScroll();
+      if (!options.silent) setInitialLoading(true);
+      setError(null);
+      try {
+        const result = await monitoringService.getEmployeeLogbook(employeeId);
+        setLogbook(result);
+        restoreMainScroll(scrollTop);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Gagal memuat logbook pegawai.';
+        setError(message);
+        toast.error(message);
+      } finally {
+        if (!options.silent) setInitialLoading(false);
+      }
+    },
+    // toast tidak dimasukkan agar callback stabil; nilainya hanya untuk notifikasi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [canReview, employeeId]
+  );
 
   useEffect(() => {
-    void loadEmployees();
-  }, [loadEmployees]);
+    void load();
+  }, [load]);
 
-  // URL ?employee=... menjadi sumber pilihan (mis. dari tombol Rekap di Monitoring).
-  useEffect(() => {
-    if (employeeParam !== null && employees.some((emp) => emp.id === employeeParam)) {
-      setSelectedId(employeeParam);
-    }
-  }, [employeeParam, employees]);
-
-  // Pertahankan URL saat pegawai dipilih agar refresh tidak kehilangan konteks.
-  useEffect(() => {
-    if (selectedId !== null && !searchParams.get('employee')) {
-      setSearchParams({ employee: String(selectedId) }, { replace: true });
-    }
-  }, [selectedId, searchParams, setSearchParams]);
-
-  useEffect(() => {
-    if (selectedId !== null) void loadLogbook(selectedId);
-    else setLogbook(null);
-  }, [selectedId, loadLogbook]);
+  const refresh = useCallback(() => {
+    void load({ silent: true });
+  }, [load]);
 
   if (!currentUser || !canReview) {
     return (
@@ -89,34 +73,84 @@ export const RekapLaporanPage: React.FC = () => {
     );
   }
 
-  const reload = async () => {
-    if (selectedId !== null) await loadLogbook(selectedId);
+  if (branchId === null || employeeId === null) {
+    return <Navigate to="/manajemen" replace />;
+  }
+
+  if (initialLoading) {
+    return <div style={{ fontSize: 13, color: 'var(--g-color-text-secondary)' }}>Memuat…</div>;
+  }
+
+  if (error || !logbook) {
+    return (
+      <div className="g-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ fontSize: 14, fontWeight: 600 }}>{error || 'Data pegawai tidak ditemukan.'}</div>
+        <div>
+          <button type="button" className="g-btn g-btn-outlined" onClick={() => navigate('/manajemen')}>
+            <ArrowLeft size={14} /> Kembali ke Monitoring
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (Number(logbook.employee.branch_id) !== branchId) {
+    return <Navigate to="/manajemen" replace />;
+  }
+
+  const data = logbook.data;
+  const comments = logbook.comments;
+  const counts = sectionCounts(data);
+  const showBmColumn = logbook.employee.role === 'STAFF';
+
+  const navItems: RecapNavItem[] = [
+    { id: 'section-kekuatan', label: 'Kekuatan', count: counts.kekuatan },
+    { id: 'section-my-hope', label: 'My Hope', count: counts.myHope },
+    { id: 'section-dominant', label: 'Dominan', count: counts.dominant },
+    { id: 'section-target', label: 'Target', count: counts.target },
+    { id: 'section-plan', label: 'Plan & Riil', count: counts.plan },
+    { id: 'section-rencana', label: 'Rencana Kerja', count: counts.rencana },
+    { id: 'section-prospek', label: 'Prospek', count: counts.prospek },
+  ];
+
+  const openSection = (id: string) => {
+    setOpenSections((prev) => ({ ...prev, [id]: true }));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+    );
   };
 
-  const selectEmployee = (id: number) => {
-    setSelectedId(id);
-    setSearchParams({ employee: String(id) }, { replace: true });
+  const sectionsValue = {
+    open: openSections,
+    toggle: (id: string) =>
+      setOpenSections((prev) => ({ ...prev, [id]: !prev[id] })),
+    openSection,
   };
 
-  const data = logbook?.data ?? null;
-  const comments = logbook?.comments ?? [];
-  const counts = data ? sectionCounts(data) : null;
-  const showBmColumn = logbook?.employee.role === 'STAFF';
+  const openAll = () => {
+    setOpenSections(Object.fromEntries(navItems.map((item) => [item.id, true])));
+  };
 
-  const navItems: RecapNavItem[] = counts
-    ? [
-        { id: 'section-kekuatan', label: 'Kekuatan', count: counts.kekuatan },
-        { id: 'section-my-hope', label: 'My Hope', count: counts.myHope },
-        { id: 'section-dominant', label: 'Dominan', count: counts.dominant },
-        { id: 'section-target', label: 'Target', count: counts.target },
-        { id: 'section-plan', label: 'Plan & Riil', count: counts.plan },
-        { id: 'section-rencana', label: 'Rencana Kerja', count: counts.rencana },
-        { id: 'section-prospek', label: 'Prospek', count: counts.prospek },
-      ]
-    : [];
+  const closeAll = () => {
+    setOpenSections({});
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Breadcrumbs
+        items={[
+          { label: 'Monitoring', to: '/manajemen' },
+          { label: `Area : ${logbook.employee.area_name || '-'}` },
+          {
+            label: `Cabang : ${logbook.employee.branch_name || '-'}`,
+            to: `/manajemen/cabang/${branchId}`,
+          },
+          { label: logbook.employee.nama },
+        ]}
+      />
+
       <div
         style={{
           display: 'flex',
@@ -140,85 +174,62 @@ export const RekapLaporanPage: React.FC = () => {
             <FileBarChart size={19} /> Rekap &amp; Komentar Supervisi
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--g-color-text-secondary)' }}>
-            Tinjau data tiap section persis seperti yang diisi pegawai, beri komentar per record,
-            dan edit komentar Anda sendiri.
+            {logbook.employee.nama} · {logbook.employee.jabatan} · NIP {logbook.employee.nip}
           </p>
         </div>
-        <button type="button" className="g-btn g-btn-outlined" onClick={() => void reload()}>
-          <RefreshCw size={14} /> Muat Ulang
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            className="g-btn g-btn-outlined"
+            onClick={() => navigate(`/manajemen/cabang/${branchId}`)}
+          >
+            <ArrowLeft size={14} /> Kembali ke Cabang
+          </button>
+          <button type="button" className="g-btn g-btn-outlined" onClick={refresh}>
+            <RefreshCw size={14} /> Muat Ulang
+          </button>
+        </div>
       </div>
 
-      <RecapHeader
-        employees={employees}
-        selectedId={selectedId}
-        onSelect={selectEmployee}
-        employee={logbook?.employee ?? null}
-        data={data}
-        comments={comments}
-      />
+      <RecapHeader employee={logbook.employee} data={data} comments={comments} />
 
-      {error && <div style={{ fontSize: 12.5, color: 'var(--g-color-base-danger)' }}>{error}</div>}
-      {loading && <div style={{ fontSize: 13, color: 'var(--g-color-text-secondary)' }}>Memuat…</div>}
+      <RecapSectionsProvider value={sectionsValue}>
+        <RecapSectionNav
+          items={navItems}
+          onSelect={openSection}
+          onOpenAll={openAll}
+          onCloseAll={closeAll}
+        />
 
-      {!loading && selectedId !== null && data && (
-        <>
-          <RecapSectionNav items={navItems} />
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-            <RecapKekuatan
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-              showBmColumn={showBmColumn}
-            />
-            <RecapMyHope
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-            />
-            <RecapDominant
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-            />
-            <RecapPersonalTarget
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-            />
-            <RecapPlanRiil
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-            />
-            <RecapRencanaGrid
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-            />
-            <RecapProspek
-              data={data}
-              comments={comments}
-              employeeId={selectedId}
-              canComment
-              onChanged={reload}
-            />
-          </div>
-        </>
-      )}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <RecapKekuatan
+            data={data}
+            comments={comments}
+            employeeId={employeeId}
+            canComment
+            onChanged={refresh}
+            showBmColumn={showBmColumn}
+          />
+          <RecapMyHope data={data} comments={comments} employeeId={employeeId} canComment onChanged={refresh} />
+          <RecapDominant data={data} comments={comments} employeeId={employeeId} canComment onChanged={refresh} />
+          <RecapPersonalTarget
+            data={data}
+            comments={comments}
+            employeeId={employeeId}
+            canComment
+            onChanged={refresh}
+          />
+          <RecapPlanRiil data={data} comments={comments} employeeId={employeeId} canComment onChanged={refresh} />
+          <RecapRencanaGrid
+            data={data}
+            comments={comments}
+            employeeId={employeeId}
+            canComment
+            onChanged={refresh}
+          />
+          <RecapProspek data={data} comments={comments} employeeId={employeeId} canComment onChanged={refresh} />
+        </div>
+      </RecapSectionsProvider>
     </div>
   );
 };

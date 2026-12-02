@@ -60,6 +60,7 @@ async function buildSnapshot(user) {
     kekuatanMaster: master,
     kekuatanRealisasi,
     kekuatanTanggapan,
+    comments,
     myHopes,
     dominantActivities,
     personalTargets,

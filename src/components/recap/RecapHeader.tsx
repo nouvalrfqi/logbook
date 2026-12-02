@@ -1,12 +1,11 @@
 import React from 'react';
 import { Users } from 'lucide-react';
-import { MonitoringTarget, SupervisoryComment, UserAccount } from '../../types/logbook';
+import { SupervisoryComment, UserAccount } from '../../types/logbook';
 import { completeness, totalRecords, type RecapData } from './recapUtils';
+import { CompletenessNumber } from '../monitoring/CompletenessNumber';
+import { FEATURES } from '../../config/features';
 
 interface RecapHeaderProps {
-  employees: MonitoringTarget[];
-  selectedId: number | null;
-  onSelect: (id: number) => void;
   employee: UserAccount | null;
   data: RecapData | null;
   comments: SupervisoryComment[];
@@ -35,23 +34,13 @@ function initials(name: string): string {
     .join('');
 }
 
-export const RecapHeader: React.FC<RecapHeaderProps> = ({
-  employees,
-  selectedId,
-  onSelect,
-  employee,
-  data,
-  comments,
-}) => {
+export const RecapHeader: React.FC<RecapHeaderProps> = ({ employee, data, comments }) => {
   const completenessInfo = data ? completeness(data) : null;
   const records = data ? totalRecords(data) : 0;
   const percent = completenessInfo?.percent ?? 0;
-  const statusColor =
-    percent >= 80
-      ? 'var(--g-color-base-positive)'
-      : percent >= 40
-        ? 'var(--g-color-base-warning)'
-        : 'var(--g-color-base-danger)';
+  const visibleComments = FEATURES.sectionComments
+    ? comments
+    : comments.filter((comment) => comment.record_id !== null);
 
   return (
     <div className="g-card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -75,10 +64,10 @@ export const RecapHeader: React.FC<RecapHeaderProps> = ({
           </div>
           <div>
             <div style={{ fontSize: 16, fontWeight: 700 }}>
-              {employee?.nama || 'Pilih pegawai'}
+              {employee?.nama || 'Pegawai'}
             </div>
             <div style={{ fontSize: 12, color: 'var(--g-color-text-secondary)' }}>
-              {employee ? `${employee.jabatan} • NIP ${employee.nip}` : 'Belum ada pegawai dipilih'}
+              {employee ? `${employee.jabatan} • NIP ${employee.nip}` : '-'}
             </div>
             {employee && (
               <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
@@ -92,56 +81,11 @@ export const RecapHeader: React.FC<RecapHeaderProps> = ({
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Metric label="Kelengkapan" value={`${completenessInfo?.filled ?? 0}/7`} />
+          <Metric label="Kelengkapan" value={<CompletenessNumber percent={percent} size={18} />} />
+          <Metric label="Section terisi" value={`${completenessInfo?.filled ?? 0}/7`} />
           <Metric label="Catatan" value={records} />
-          <Metric label="Komentar" value={comments.length} />
+          <Metric label="Komentar" value={visibleComments.length} />
         </div>
-      </div>
-
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-          <span style={{ color: 'var(--g-color-text-secondary)' }}>Kelengkapan section logbook</span>
-          <span style={{ fontWeight: 600 }}>{percent}%</span>
-        </div>
-        <div
-          style={{
-            height: 8,
-            borderRadius: 4,
-            background: 'var(--g-color-base-generic)',
-            overflow: 'hidden',
-          }}
-        >
-          <div style={{ width: `${percent}%`, height: '100%', background: statusColor }} />
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>Pilih Pegawai</label>
-        {employees.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              color: 'var(--g-color-text-secondary)',
-              fontSize: 13,
-            }}
-          >
-            <Users size={16} /> Belum ada pegawai dalam cakupan.
-          </div>
-        ) : (
-          <select
-            className="g-select"
-            value={selectedId ?? ''}
-            onChange={(event) => onSelect(Number(event.target.value))}
-          >
-            {employees.map((emp) => (
-              <option key={emp.id} value={emp.id}>
-                {`${emp.nama} — ${emp.jabatan} — ${emp.branch_name || '-'}${emp.area_name ? ` (${emp.area_name})` : ''}`}
-              </option>
-            ))}
-          </select>
-        )}
       </div>
     </div>
   );

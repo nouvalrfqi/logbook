@@ -2,20 +2,30 @@ import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDatabase } from '../context/DatabaseContext';
+import { useToast } from '../context/ToastContext';
+import { SupervisorSectionNotes } from '../components/comments/SupervisorSectionNotes';
+import { RecordComments } from '../components/comments/RecordComments';
+import { CommentCountButton } from '../components/comments/CommentCountButton';
+import { commentsFor, commentsForEmployee } from '../utils/supervisorComments';
+import { CommentThread } from '../components/CommentThread';
 import { logbookService } from '../services/logbookService';
 
 function useMutation() {
   const { refresh } = useDatabase();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const run = async (action: () => Promise<unknown>) => {
+  const run = async (action: () => Promise<unknown>, successMessage = 'Data tersimpan.') => {
     setBusy(true);
     setError(null);
     try {
       await action();
       await refresh();
+      toast.success(successMessage);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyimpan.');
+      const message = err instanceof Error ? err.message : 'Gagal menyimpan.';
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -35,6 +45,7 @@ export const MyHopePage: React.FC = () => {
 
   if (!currentUser) return null;
   const canWrite = can('logbook.write');
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
   const rows = db.myHopes.filter((h) => h.employee_id === currentUser.id);
 
   const handleAdd = (e: React.FormEvent) => {
@@ -43,7 +54,7 @@ export const MyHopePage: React.FC = () => {
       await logbookService.createMyHope({ judul: judul || 'Inspirasi Pribadi', isi_harapan: isi });
       setJudul('');
       setIsi('');
-    });
+    }, 'Harapan tersimpan.');
   };
 
   return (
@@ -54,6 +65,8 @@ export const MyHopePage: React.FC = () => {
           Halaman 6–7 PDF — Catatan harapan & inspirasi pegawai.
         </p>
       </div>
+
+      <SupervisorSectionNotes employeeId={currentUser.id} section="MY_HOPE" comments={myComments} />
 
       {canWrite && (
         <form onSubmit={handleAdd} className="g-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -78,7 +91,7 @@ export const MyHopePage: React.FC = () => {
                   type="button"
                   className="g-btn g-btn-danger"
                   style={{ height: 26, padding: '0 8px' }}
-                  onClick={() => void run(() => logbookService.deleteMyHope(h.id))}
+                  onClick={() => void run(() => logbookService.deleteMyHope(h.id), 'Catatan dihapus.')}
                 >
                   <Trash2 size={13} />
                 </button>
@@ -86,6 +99,12 @@ export const MyHopePage: React.FC = () => {
             </div>
             <p style={{ margin: 0, fontSize: 13, color: 'var(--g-color-text-complementary)' }}>{h.isi_harapan}</p>
             <span style={{ fontSize: 11, color: 'var(--g-color-text-secondary)' }}>Dibuat: {h.created_at}</span>
+            <RecordComments
+              employeeId={currentUser.id}
+              section="MY_HOPE"
+              recordId={h.id}
+              comments={myComments}
+            />
           </div>
         ))}
       </div>
@@ -104,9 +123,11 @@ export const DominanActivityPage: React.FC = () => {
   const [start, setStart] = useState('2026-10-01');
   const [finish, setFinish] = useState('2026-12-31');
   const [realisasi, setRealisasi] = useState('');
+  const [openCommentId, setOpenCommentId] = useState<number | null>(null);
 
   if (!currentUser) return null;
   const canWrite = can('logbook.write');
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
   const rows = db.dominantActivities.filter((d) => d.employee_id === currentUser.id);
 
   const handleAdd = (e: React.FormEvent) => {
@@ -120,7 +141,7 @@ export const DominanActivityPage: React.FC = () => {
       });
       setAktivitas('');
       setRealisasi('');
-    });
+    }, 'Aktivitas dominan tersimpan.');
   };
 
   return (
@@ -131,6 +152,12 @@ export const DominanActivityPage: React.FC = () => {
           Halaman 8–12 PDF — Aktivitas dominan & realisasi per 3 bulan.
         </p>
       </div>
+
+      <SupervisorSectionNotes
+        employeeId={currentUser.id}
+        section="DOMINANT_ACTIVITY"
+        comments={myComments}
+      />
 
       {canWrite && (
         <form onSubmit={handleAdd} className="g-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -158,25 +185,59 @@ export const DominanActivityPage: React.FC = () => {
                 <th>Dominan Activity</th>
                 <th>Periode</th>
                 <th>Realisasi Per 3 Bulan</th>
+                <th>Komentar</th>
                 {canWrite && <th>Aksi</th>}
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
-                <tr key={r.id}>
-                  <td>{i + 1}</td>
-                  <td>{r.aktivitas}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{r.periode_start} s/d {r.periode_finish}</td>
-                  <td>{r.realisasi || '-'}</td>
-                  {canWrite && (
-                    <td>
-                      <button type="button" className="g-btn g-btn-danger" style={{ height: 28, padding: '0 8px' }} onClick={() => void run(() => logbookService.deleteDominant(r.id))}>
-                        <Trash2 size={13} />
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              ))}
+              {rows.map((r, i) => {
+                const recordComments = commentsFor(
+                  myComments,
+                  'DOMINANT_ACTIVITY',
+                  r.id,
+                  currentUser.id
+                );
+                return (
+                  <React.Fragment key={r.id}>
+                    <tr>
+                      <td>{i + 1}</td>
+                      <td>{r.aktivitas}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{r.periode_start} s/d {r.periode_finish}</td>
+                      <td>{r.realisasi || '-'}</td>
+                      <td>
+                        <CommentCountButton
+                          count={recordComments.length}
+                          onClick={() =>
+                            setOpenCommentId(openCommentId === r.id ? null : r.id)
+                          }
+                        />
+                      </td>
+                      {canWrite && (
+                        <td>
+                          <button type="button" className="g-btn g-btn-danger" style={{ height: 28, padding: '0 8px' }} onClick={() => void run(() => logbookService.deleteDominant(r.id), 'Catatan dihapus.')}>
+                            <Trash2 size={13} />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                    {openCommentId === r.id && (
+                      <tr>
+                        <td colSpan={canWrite ? 6 : 5} style={{ background: 'var(--g-color-base-generic)' }}>
+                          <CommentThread
+                            employeeId={currentUser.id}
+                            section="DOMINANT_ACTIVITY"
+                            recordId={r.id}
+                            comments={myComments}
+                            canComment={false}
+                            onCreated={() => undefined}
+                            label="Komentar Atasan"
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -199,6 +260,7 @@ export const TargetPersonalPage: React.FC = () => {
 
   if (!currentUser) return null;
   const canWrite = can('logbook.write');
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
   const rows = db.personalTargets.filter((t) => t.employee_id === currentUser.id);
 
   const handleAdd = (e: React.FormEvent) => {
@@ -212,7 +274,7 @@ export const TargetPersonalPage: React.FC = () => {
       });
       setTarget('');
       setReview('');
-    });
+    }, 'Target personal tersimpan.');
   };
 
   return (
@@ -223,6 +285,12 @@ export const TargetPersonalPage: React.FC = () => {
           Halaman 13–14 PDF — Target jangka menengah/tahunan beserta review evaluasi.
         </p>
       </div>
+
+      <SupervisorSectionNotes
+        employeeId={currentUser.id}
+        section="PERSONAL_TARGET"
+        comments={myComments}
+      />
 
       {canWrite && (
         <form onSubmit={handleAdd} className="g-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -247,7 +315,7 @@ export const TargetPersonalPage: React.FC = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <span className="g-badge g-badge-brand">{r.periode_start} s/d {r.periode_finish}</span>
               {canWrite && (
-                <button type="button" className="g-btn g-btn-danger" style={{ height: 26, padding: '0 8px' }} onClick={() => void run(() => logbookService.deletePersonalTarget(r.id))}>
+                <button type="button" className="g-btn g-btn-danger" style={{ height: 26, padding: '0 8px' }} onClick={() => void run(() => logbookService.deletePersonalTarget(r.id), 'Catatan dihapus.')}>
                   <Trash2 size={13} />
                 </button>
               )}
@@ -256,6 +324,12 @@ export const TargetPersonalPage: React.FC = () => {
             <div style={{ fontSize: 13, color: 'var(--g-color-text-secondary)' }}>
               <strong>Review & Evaluasi:</strong> {r.review_evaluasi || 'Belum ada evaluasi'}
             </div>
+            <RecordComments
+              employeeId={currentUser.id}
+              section="PERSONAL_TARGET"
+              recordId={r.id}
+              comments={myComments}
+            />
           </div>
         ))}
       </div>
@@ -279,6 +353,7 @@ export const PlanRiilPage: React.FC = () => {
 
   if (!currentUser) return null;
   const canWrite = can('logbook.write');
+  const myComments = commentsForEmployee(db.comments, currentUser.id);
   const rows = db.planRealisasiLogs.filter((l) => l.employee_id === currentUser.id);
 
   const handleAdd = (e: React.FormEvent) => {
@@ -296,7 +371,7 @@ export const PlanRiilPage: React.FC = () => {
       setRiil('');
       setKonseling('');
       setKomitmen('');
-    });
+    }, 'Log Plan & Riil tersimpan.');
   };
 
   return (
@@ -307,6 +382,12 @@ export const PlanRiilPage: React.FC = () => {
           Halaman 15–19 PDF — Perbandingan rencana vs realisasi serta catatan konseling.
         </p>
       </div>
+
+      <SupervisorSectionNotes
+        employeeId={currentUser.id}
+        section="PLAN_RIIL"
+        comments={myComments}
+      />
 
       {canWrite && (
         <form onSubmit={handleAdd} className="g-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -344,7 +425,7 @@ export const PlanRiilPage: React.FC = () => {
                 <span className="g-badge g-badge-normal">{r.tanggal_periode}</span>
               </div>
               {canWrite && (
-                <button type="button" className="g-btn g-btn-danger" style={{ height: 26, padding: '0 8px' }} onClick={() => void run(() => logbookService.deletePlanRiil(r.id))}>
+                <button type="button" className="g-btn g-btn-danger" style={{ height: 26, padding: '0 8px' }} onClick={() => void run(() => logbookService.deletePlanRiil(r.id), 'Catatan dihapus.')}>
                   <Trash2 size={13} />
                 </button>
               )}
@@ -365,6 +446,12 @@ export const PlanRiilPage: React.FC = () => {
                 {r.komitmen && <div><strong>Komitmen:</strong> {r.komitmen}</div>}
               </div>
             )}
+            <RecordComments
+              employeeId={currentUser.id}
+              section="PLAN_RIIL"
+              recordId={r.id}
+              comments={myComments}
+            />
           </div>
         ))}
       </div>
