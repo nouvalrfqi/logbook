@@ -310,6 +310,78 @@ test('tidak ada endpoint hapus komentar', async () => {
   assert.equal(res.status, 404);
 });
 
+test('RCEO dapat memberi catatan general cabang; staff/BM satu cabang melihatnya', async () => {
+  const rceoCookie = await login(RCEO_NIP, 'rceo12345');
+  const staffCookie = await login(STAFF_KC_NIP, 'staff12345');
+  const bmCookie = await login(BM_NIP, 'bm12345');
+  const otherStaffCookie = await login(STAFF_KCP_NIP, 'staff12345');
+  const adminCookie = await login(ADMIN_NIP, 'admin12345');
+
+  const staffMe = (await json(await call(staffCookie, '/api/auth/me'))).user;
+  const otherMe = (await json(await call(otherStaffCookie, '/api/auth/me'))).user;
+  const branchId = Number(staffMe.branch_id);
+  assert.ok(branchId, 'staff harus punya cabang');
+  assert.notEqual(Number(otherMe.branch_id), branchId, 'staff uji harus beda cabang');
+
+  const created = await call(rceoCookie, '/api/branch-comments', {
+    method: 'POST',
+    body: JSON.stringify({
+      branchId,
+      body: 'Catatan general untuk seluruh tim cabang.',
+    }),
+  });
+  assert.equal(created.status, 201);
+  const createdComment = (await json(created)).comment;
+  assert.equal(createdComment.branch_id, branchId);
+  assert.equal(createdComment.reviewer_role, 'RCEO');
+  assert.equal(createdComment.edited, false);
+
+  const updated = await call(rceoCookie, '/api/branch-comments', {
+    method: 'POST',
+    body: JSON.stringify({
+      branchId,
+      body: 'Catatan general yang diperbarui.',
+    }),
+  });
+  assert.equal(updated.status, 201);
+  const updatedComment = (await json(updated)).comment;
+  assert.equal(updatedComment.id, createdComment.id, 'edit menimpa catatan yang sama');
+  assert.equal(updatedComment.body, 'Catatan general yang diperbarui.');
+  assert.equal(updatedComment.edited, true);
+
+  const staffGet = await call(staffCookie, `/api/branch-comments?branchId=${branchId}`);
+  assert.equal(staffGet.status, 200);
+  const staffComments = (await json(staffGet)).comments;
+  assert.equal(staffComments.length, 1);
+  assert.equal(staffComments[0].body, 'Catatan general yang diperbarui.');
+
+  const bmGet = await call(bmCookie, `/api/branch-comments?branchId=${branchId}`);
+  assert.equal(bmGet.status, 200);
+
+  const otherGet = await call(
+    otherStaffCookie,
+    `/api/branch-comments?branchId=${branchId}`
+  );
+  assert.equal(otherGet.status, 403, 'staff cabang lain tidak boleh membaca');
+
+  const bmPost = await call(bmCookie, '/api/branch-comments', {
+    method: 'POST',
+    body: JSON.stringify({ branchId, body: 'BM tidak boleh menulis.' }),
+  });
+  assert.equal(bmPost.status, 403, 'hanya RCEO yang boleh menulis');
+
+  const adminGet = await call(adminCookie, `/api/branch-comments?branchId=${branchId}`);
+  assert.equal(adminGet.status, 403, 'ADMIN tidak punya akses cabang');
+
+  const snapshot = await json(await call(staffCookie, '/api/snapshot'));
+  assert.ok(Array.isArray(snapshot.data.branchComments));
+  assert.ok(snapshot.data.branchComments.every((item) => item.branch_id === branchId));
+  assert.ok(
+    snapshot.data.branchComments.some((item) => item.body === 'Catatan general yang diperbarui.'),
+    'snapshot staff harus memuat catatan cabangnya'
+  );
+});
+
 test('monitoring org tree ter-scope dan menyertakan manajer cabang', async () => {
   const rceoCookie = await login(RCEO_NIP, 'rceo12345');
   const rceoOrg = await json(await call(rceoCookie, '/api/monitoring/org'));

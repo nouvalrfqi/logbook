@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useDatabase } from '../context/DatabaseContext';
 import { NavPageId } from '../components/Sidebar';
+import { BranchCommentCard } from '../components/branch/BranchCommentCard';
 import { PROSPEK_META } from '../data/prospek';
 import { ProspekKategori } from '../types/logbook';
 import { ROLE_DESCRIPTIONS } from '../utils/roles';
@@ -33,6 +34,10 @@ export const DashboardPage: React.FC<DashboardProps> = ({ onNavigate }) => {
 
   const isAdmin = currentUser.role === 'ADMIN';
   const isRceo = currentUser.role === 'RCEO';
+  const branchComments =
+    currentUser.branch_id === null || currentUser.branch_id === undefined
+      ? []
+      : db.branchComments.filter((comment) => comment.branch_id === currentUser.branch_id);
 
   const scope = (employeeId: number) => isAdmin || isRceo || employeeId === currentUser.id;
 
@@ -128,6 +133,13 @@ export const DashboardPage: React.FC<DashboardProps> = ({ onNavigate }) => {
           )}
         </div>
       </div>
+
+      {!isAdmin && !isRceo && branchComments.length > 0 && (
+        <BranchCommentCard
+          comments={branchComments}
+          branchName={currentUser.branch_name}
+        />
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
         {stats.map((s) => (

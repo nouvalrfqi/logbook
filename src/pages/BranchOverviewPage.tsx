@@ -2,11 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ShieldAlert, RefreshCw, ArrowLeft, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useDatabase } from '../context/DatabaseContext';
 import { monitoringService } from '../services/monitoringService';
 import { MonitoringArea, MonitoringTarget } from '../types/logbook';
 import { Breadcrumbs } from '../components/monitoring/Breadcrumbs';
 import { CompletenessNumber } from '../components/monitoring/CompletenessNumber';
 import { BranchEmployeeTable } from '../components/monitoring/BranchEmployeeTable';
+import { BranchCommentCard } from '../components/branch/BranchCommentCard';
+import { BranchCommentEditor } from '../components/branch/BranchCommentEditor';
 import {
   MonitorRoleFilter,
   MonitorStatus,
@@ -28,6 +31,7 @@ const labelStyle: React.CSSProperties = {
 
 export const BranchOverviewPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { db, refresh } = useDatabase();
   const navigate = useNavigate();
   const { branchId: branchIdParam } = useParams();
   const branchId = Number(branchIdParam) || null;
@@ -42,6 +46,7 @@ export const BranchOverviewPage: React.FC = () => {
   const [status, setStatus] = useState<MonitorStatus>('all');
 
   const isBm = currentUser?.role === 'BM';
+  const isRceo = currentUser?.role === 'RCEO';
   const canReview = currentUser?.role === 'BM' || currentUser?.role === 'RCEO';
 
   const load = useCallback(async () => {
@@ -74,6 +79,14 @@ export const BranchOverviewPage: React.FC = () => {
   const branchEmployees = useMemo(
     () => (branch ? employeesForBranch(employees, branch.id) : []),
     [employees, branch]
+  );
+
+  const branchComments = useMemo(
+    () =>
+      branch === null
+        ? []
+        : db.branchComments.filter((comment) => comment.branch_id === branch.id),
+    [db.branchComments, branch]
   );
 
   const stats = aggregateEmployees(branchEmployees);
@@ -151,6 +164,21 @@ export const BranchOverviewPage: React.FC = () => {
       </div>
 
       {error && <div style={{ fontSize: 12.5, color: 'var(--g-color-base-danger)' }}>{error}</div>}
+
+      {isRceo ? (
+        <BranchCommentEditor
+          branchId={branch.id}
+          branchName={branch.name}
+          comments={branchComments}
+          onSaved={refresh}
+        />
+      ) : (
+        <BranchCommentCard
+          comments={branchComments}
+          branchName={branch.name}
+          showEmpty
+        />
+      )}
 
       <div
         style={{

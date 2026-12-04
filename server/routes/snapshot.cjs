@@ -4,6 +4,7 @@ const usersRepo = require('../repositories/users.cjs');
 const orgRepo = require('../repositories/org.cjs');
 const logbook = require('../repositories/logbook.cjs');
 const commentsRepo = require('../repositories/comments.cjs');
+const branchCommentsRepo = require('../repositories/branchComments.cjs');
 const { capabilities } = require('../authz.cjs');
 const { asyncHandler, attachSession } = require('../middleware.cjs');
 
@@ -11,6 +12,7 @@ const router = express.Router();
 
 async function buildSnapshot(user) {
   const employeeIds = await scope.employeeIdsFor(user);
+  const branchIds = scope.branchIdsFor(user);
 
   const [
     master,
@@ -25,6 +27,7 @@ async function buildSnapshot(user) {
     prospekItems,
     comments,
     kekuatanTanggapan,
+    branchComments,
   ] = await Promise.all([
     logbook.listMaster(),
     orgRepo.listAreas(),
@@ -38,6 +41,7 @@ async function buildSnapshot(user) {
     logbook.listProspek(employeeIds),
     commentsRepo.listComments({ employeeIds }),
     commentsRepo.listKekuatanTanggapan(employeeIds),
+    branchCommentsRepo.listBranchComments({ branchIds }),
   ]);
 
   let userRows;
@@ -61,6 +65,7 @@ async function buildSnapshot(user) {
     kekuatanRealisasi,
     kekuatanTanggapan,
     comments,
+    branchComments,
     myHopes,
     dominantActivities,
     personalTargets,

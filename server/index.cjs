@@ -40,6 +40,7 @@ app.use('/api/me', require('./routes/me.cjs'));
 app.use('/api/logbook', require('./routes/logbook.cjs'));
 app.use('/api/monitoring', require('./routes/monitoring.cjs'));
 app.use('/api/comments', require('./routes/comments.cjs'));
+app.use('/api/branch-comments', require('./routes/branchComments.cjs'));
 app.use('/api/admin', require('./routes/admin.cjs'));
 
 app.use('/api', (req, res) => {

@@ -175,6 +175,18 @@ export interface SupervisoryComment {
   reviewer_role: Role | '';
 }
 
+export interface BranchComment {
+  id: number;
+  branch_id: number;
+  reviewer_id: number;
+  body: string;
+  created_at: string;
+  updated_at: string;
+  edited: boolean;
+  reviewer_name: string;
+  reviewer_role: Role | '';
+}
+
 export interface MonitoringTarget {
   id: number;
   nama: string;
@@ -225,6 +237,7 @@ export interface AppDatabase {
   kekuatanRealisasi: KekuatanRealisasi[];
   kekuatanTanggapan: KekuatanTanggapan[];
   comments: SupervisoryComment[];
+  branchComments: BranchComment[];
   myHopes: MyHope[];
   dominantActivities: DominantActivity[];
   personalTargets: PersonalTarget[];
@@ -242,6 +255,7 @@ export const EMPTY_DATABASE: AppDatabase = {
   kekuatanRealisasi: [],
   kekuatanTanggapan: [],
   comments: [],
+  branchComments: [],
   myHopes: [],
   dominantActivities: [],
   personalTargets: [],

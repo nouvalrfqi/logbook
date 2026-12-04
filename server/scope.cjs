@@ -20,4 +20,17 @@ async function employeeIdsFor(user) {
   return [Number(user.id), ...result.rows.map((row) => Number(row.id))];
 }
 
-module.exports = { employeeIdsFor };
+/**
+ * ID cabang yang catatan general-nya boleh dibaca.
+ * - RCEO  -> null (semua)
+ * - ADMIN -> [] (tidak punya akses cabang)
+ * - STAFF/BM -> cabangnya sendiri
+ */
+function branchIdsFor(user) {
+  if (!user) return [];
+  if (user.role === 'RCEO') return null;
+  if (user.role === 'ADMIN') return [];
+  return user.branch_id ? [Number(user.branch_id)] : [];
+}
+
+module.exports = { employeeIdsFor, branchIdsFor };

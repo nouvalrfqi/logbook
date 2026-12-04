@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 9xJh7dl9MEKl5bXi6WJoU10lVtJVbabrb2Apm1kG2WocyqWd3jiuGEzgEBTtxd9
+\restrict zmFHPVa1v6aasFXPCMofiybAc3ojfUtsJ85Vvz2sckQSM3EXD9C7lzk31mPR2KF
 
 -- Dumped from database version 18.3 (Homebrew)
 -- Dumped by pg_dump version 18.3 (Homebrew)
@@ -59,6 +59,17 @@ INSERT INTO public.users (id, nip, nama, jabatan, password_hash, role, active, b
 INSERT INTO public.users (id, nip, nama, jabatan, password_hash, role, active, branch_id, semboyan_cabang, created_at, updated_at) VALUES (14, '20260105', 'Rahmat Hidayat', 'Relationship Manager', 'scrypt$1$a4907a6154f7ee7db16512d2d0622a4c$417af9782bdba6cafe1ee40625de03941fa2362106599bec3a6e89927d33c4b1', 'STAFF', true, 3, 'Tumbuh Bersama UMKM Aceh', '2026-12-04 08:57:15.774388+07', '2026-12-04 08:57:15.774388+07');
 INSERT INTO public.users (id, nip, nama, jabatan, password_hash, role, active, branch_id, semboyan_cabang, created_at, updated_at) VALUES (15, '20260204', 'Syarifuddin', 'Branch Manager', 'scrypt$1$5796dbf3dc2a4afe34de49e6c949f294$5b0747b6822c33bfa44443aaddf9a861b6dde33da613fc25c96bd449dc05c0f1', 'BM', true, 5, 'Berkah dan Profesional', '2026-12-04 08:57:15.774388+07', '2026-12-04 08:57:15.774388+07');
 INSERT INTO public.users (id, nip, nama, jabatan, password_hash, role, active, branch_id, semboyan_cabang, created_at, updated_at) VALUES (16, '20260106', 'Aulia Rahmi', 'Relationship Manager', 'scrypt$1$a4907a6154f7ee7db16512d2d0622a4c$417af9782bdba6cafe1ee40625de03941fa2362106599bec3a6e89927d33c4b1', 'STAFF', true, 5, 'Berkah dan Profesional', '2026-12-04 08:57:15.774388+07', '2026-12-04 08:57:15.774388+07');
+
+
+--
+-- Data for Name: branch_comments; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.branch_comments (id, branch_id, reviewer_id, body, created_at, updated_at) VALUES (1, 1, 2, 'Pertahankan kualitas layanan dan kelengkapan logbook. Fokus pada akuisisi nasabah payroll dan pembiayaan UMKM.', '2026-12-04 11:13:52.174078+07', '2026-12-04 11:13:52.174078+07');
+INSERT INTO public.branch_comments (id, branch_id, reviewer_id, body, created_at, updated_at) VALUES (2, 2, 2, 'Tingkatkan kualitas pipeline dan pastikan dokumentasi kunjungan lengkap. Follow-up nasabah prioritas.', '2026-12-04 11:13:52.183685+07', '2026-12-04 11:13:52.183685+07');
+INSERT INTO public.branch_comments (id, branch_id, reviewer_id, body, created_at, updated_at) VALUES (3, 3, 2, 'Area Aceh Besar menunjukkan progres baik. Dampingi staff pada section Prospek agar kelengkapan merata.', '2026-12-04 11:13:52.184631+07', '2026-12-04 11:13:52.184631+07');
+INSERT INTO public.branch_comments (id, branch_id, reviewer_id, body, created_at, updated_at) VALUES (5, 5, 2, 'Perhatikan kelengkapan logbook Aulia; lakukan coaching mingguan dan pastikan pipeline terisi.', '2026-12-04 11:13:52.186362+07', '2026-12-04 11:13:52.186362+07');
+INSERT INTO public.branch_comments (id, branch_id, reviewer_id, body, created_at, updated_at) VALUES (4, 4, 2, 'Portofolio Sigli sudah baik. Tingkatkan closing rate, kualitas pembiayaan, dan pastikan pipeline seluruh staff terdokumentasi.', '2026-12-04 11:13:52.185413+07', '2026-12-04 11:15:08.57224+07');
 
 
 --
@@ -662,6 +673,7 @@ INSERT INTO public.rencana_kerja_mingguan (id, rencana_kerja_id, bulan, minggu, 
 INSERT INTO public.schema_migrations (name, applied_at) VALUES ('001_init.sql', '2026-12-01 16:36:31.110083+07');
 INSERT INTO public.schema_migrations (name, applied_at) VALUES ('002_seed_master.sql', '2026-12-01 16:36:31.110083+07');
 INSERT INTO public.schema_migrations (name, applied_at) VALUES ('003_comment_upsert.sql', '2026-12-01 21:51:22.973838+07');
+INSERT INTO public.schema_migrations (name, applied_at) VALUES ('004_branch_comments.sql', '2026-12-04 11:12:02.078829+07');
 
 
 --
@@ -714,6 +726,13 @@ INSERT INTO public.supervisory_comments (id, employee_id, reviewer_id, section, 
 --
 
 SELECT pg_catalog.setval('public.areas_id_seq', 4, true);
+
+
+--
+-- Name: branch_comments_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.branch_comments_id_seq', 6, true);
 
 
 --
@@ -804,5 +823,5 @@ SELECT pg_catalog.setval('public.users_id_seq', 16, true);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 9xJh7dl9MEKl5bXi6WJoU10lVtJVbabrb2Apm1kG2WocyqWd3jiuGEzgEBTtxd9
+\unrestrict zmFHPVa1v6aasFXPCMofiybAc3ojfUtsJ85Vvz2sckQSM3EXD9C7lzk31mPR2KF
 

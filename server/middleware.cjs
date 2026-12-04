@@ -7,6 +7,7 @@ const KNOWN_ERRORS = {
   ROLE_TIDAK_VALID: { status: 400, message: 'Role tidak valid.' },
   BRANCH_WAJIB: { status: 400, message: 'Cabang wajib dipilih untuk STAFF dan BM.' },
   AREA_WAJIB: { status: 400, message: 'Area wajib dipilih.' },
+  CABANG_WAJIB: { status: 400, message: 'Cabang wajib diisi.' },
   NAMA_WAJIB: { status: 400, message: 'Nama wajib diisi.' },
   PASSWORD_HASH_TIDAK_VALID: { status: 400, message: 'Password tidak diterima.' },
   PASSWORD_TERLALU_PENDEK: { status: 400, message: 'Password minimal 6 karakter.' },

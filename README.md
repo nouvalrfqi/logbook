@@ -127,8 +127,17 @@ Setelah migrasi berhasil, kode Sheets tidak lagi dipakai aplikasi (sisa utilitas
 - `GET /api/monitoring/employees`, `GET /api/monitoring/employees/:id/logbook` (BM/RCEO)
 - `GET /api/monitoring/org` — pohon Area → Cabang ter-scope (termasuk cabang kosong dan BM) untuk halaman Monitoring
 - `GET|POST /api/comments` — komentar supervisi (BM/RCEO)
+- `GET|POST /api/branch-comments` — catatan general RCEO per cabang (RCEO menulis; STAFF/BM cabang terkait membaca)
 - `GET|POST|PATCH /api/admin/users`, `/api/admin/areas`, `/api/admin/branches` (ADMIN)
 - `GET /api/health`
+
+## Catatan RCEO per Cabang
+
+- RCEO menulis catatan general di `/manajemen/cabang/:branchId`.
+- Catatan berlaku untuk seluruh STAFF dan BM di cabang tersebut; hanya RCEO yang dapat menulis/mengubah.
+- Tampil sebagai card **“Catatan RCEO untuk Cabang …”** di **Ringkasan** milik STAFF/BM.
+- BM juga melihat catatan read-only di halaman cabang.
+- Data disimpan di tabel `branch_comments`; satu reviewer satu catatan per cabang (upsert).
 
 ## Pengujian
 
