@@ -60,7 +60,6 @@ export const DashboardPage: React.FC<DashboardProps> = ({ onNavigate }) => {
           { label: 'Pegawai Terpantau', value: monitoredUsers.length, sub: 'Staff & BM', icon: <Users size={18} />, page: 'monitoring' as NavPageId },
           { label: 'Area', value: db.areas.length, sub: 'Wilayah', icon: <Network size={18} />, page: 'monitoring' as NavPageId },
           { label: 'Cabang', value: db.branches.length, sub: 'KC / KCP', icon: <Building2 size={18} />, page: 'monitoring' as NavPageId },
-          { label: 'Realisasi Kekuatan', value: myRealisasi.length, sub: 'Seluruh cabang', icon: <Heart size={18} />, page: 'rekap-laporan' as NavPageId },
         ]
       : [
           { label: 'Realisasi Kekuatan', value: myRealisasi.length, sub: 'Hati, Pikiran & Fisik', icon: <Heart size={18} />, page: 'kekuatan-hati' as NavPageId },

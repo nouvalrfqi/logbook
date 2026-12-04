@@ -165,21 +165,6 @@ export const BranchOverviewPage: React.FC = () => {
 
       {error && <div style={{ fontSize: 12.5, color: 'var(--g-color-base-danger)' }}>{error}</div>}
 
-      {isRceo ? (
-        <BranchCommentEditor
-          branchId={branch.id}
-          branchName={branch.name}
-          comments={branchComments}
-          onSaved={refresh}
-        />
-      ) : (
-        <BranchCommentCard
-          comments={branchComments}
-          branchName={branch.name}
-          showEmpty
-        />
-      )}
-
       <div
         style={{
           display: 'grid',
@@ -289,6 +274,21 @@ export const BranchOverviewPage: React.FC = () => {
           navigate(`/manajemen/cabang/${branch.id}/pegawai/${employeeId}`);
         }}
       />
+
+      {isRceo ? (
+        <BranchCommentEditor
+          branchId={branch.id}
+          branchName={branch.name}
+          comments={branchComments}
+          onSaved={refresh}
+        />
+      ) : (
+        <BranchCommentCard
+          comments={branchComments}
+          branchName={branch.name}
+          showEmpty
+        />
+      )}
     </div>
   );
 };

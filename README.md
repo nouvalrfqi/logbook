@@ -2,6 +2,8 @@
 
 Aplikasi logbook pegawai (React + Vite) dengan backend **PostgreSQL** dan 4 role: **STAFF, BM, RCEO, ADMIN**.
 
+Panduan operasional lengkap: [`RUNBOOK.md`](./RUNBOOK.md) — setup, dev/production, database, testing, LAN, akun demo, dan troubleshooting.
+
 ## Arsitektur
 
 - **Frontend:** React 19 + TypeScript + Vite (`src/`). UI/komponen/tema lama dipertahankan.
